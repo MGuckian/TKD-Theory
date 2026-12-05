@@ -38,8 +38,8 @@ var DIAGRAMS = (function(){
   }
 
   var defs = {
-    tenets: function(){ return pairs([["Courtesy","Ye Ui"],["Integrity","Yom Chi"],["Perseverance","In Nae"],["Self-Control","Guk Gi"],["Indomitable Spirit","Baekjul Boolgul"]],
-      "The five tenets, in order (p.12)", "Courtesy, Ye Ui. Integrity, Yom Chi. Perseverance, In Nae. Self-control, Guk Gi. Indomitable spirit, Baekjul Boolgul."); },
+    tenets: function(){ return pairs([["Courtesy","Ye Ui"],["Integrity","Yom Chi"],["Perseverance","In Nae"],["Self-Control","Guk Gi"],["Indomitable Spirit","Baekjul Boolgool"]],
+      "The five tenets, in order (p.12)", "Courtesy, Ye Ui. Integrity, Yom Chi. Perseverance, In Nae. Self-control, Guk Gi. Indomitable spirit, Baekjul Boolgool."); },
     virtues: function(){ return pairs([["Humanity","In"],["Righteousness","Ui"],["Propriety","Ye"],["Wisdom","Ji"],["Trust","Shin"]],
       "The five virtues (p.27–29)", "Humanity, In. Righteousness, Ui. Propriety, Ye. Wisdom, Ji. Trust, Shin."); },
 

@@ -6,7 +6,7 @@
 (function(m){
 
   m.lists = {
-    dojangConduct: {title:"Conduct in the do jang, start to finish", ref:"p.368", items:[
+    dojangConduct: {title:"Conduct in the do jang, start to finish", ref:"p.369", items:[
       "Bow to the ITF flag on entering","Bow to the instructor at a proper distance",
       "Exchange greetings between students","Bow to the instructor falling in line before training",
       "Recite the oath","Meditate for one minute after training",
@@ -15,7 +15,7 @@
       "I shall observe the tenets of Taekwon-Do","I shall respect the instructor and seniors",
       "I shall never misuse Taekwon-Do","I shall be a champion of freedom and justice",
       "I shall build a more peaceful world"]},
-    dojangRegulations: {title:"Do jang regulations", ref:"p.368", items:[
+    dojangRegulations: {title:"Do jang regulations", ref:"p.369", items:[
       "No smoking","Refrain from swearing or idle chatter","No alcohol, soft drinks or food",
       "No wearing shoes","No teaching without the instructor's permission",
       "No leaving class without the instructor's permission","Official dobok must be worn"]},
@@ -46,21 +46,21 @@
     {id:"m8a", week:1, title:"Conduct in the do jang", outcomes:["m8o1"], video:"",
      summary:["Every class is bookended by bowing to the ITF flag, on entering and before leaving.","Between those bows: greet, bow to the instructor, recite the oath, train, then meditate for a minute."],
      steps:[
-      G("What is the very first thing a student does on entering the do jang?", ["Bow to the instructor","Bow to the ITF flag","Start stretching","Recite the oath"], 1, "Upon entering the do jang, bow to the International Taekwon-Do Federation flag on the wall.", "p.368"),
-      R("Eight steps, start to finish", "p.368", ["Bow to the flag on entering; bow to the instructor at a proper distance; exchange greetings between students.","Bow to the instructor before training; recite the oath; meditate for one minute after training; bow to the instructor before dismissal; bow to the flag before leaving."],
+      G("What is the very first thing a student does on entering the do jang?", ["Bow to the instructor","Bow to the ITF flag","Start stretching","Recite the oath"], 1, "Upon entering the do jang, bow to the International Taekwon-Do Federation flag on the wall.", "p.369"),
+      R("Eight steps, start to finish", "p.369", ["Bow to the flag on entering; bow to the instructor at a proper distance; exchange greetings between students.","Bow to the instructor before training; recite the oath; meditate for one minute after training; bow to the instructor before dismissal; bow to the flag before leaving."],
         {diagram:"dojangConduct", picture:"A ceremony with a clear beginning and end — the same flag bow opens and closes every single class."}),
       C(["m8c01"]),
-      {type:"say", kind:"Teach-back", secs:60, ref:"p.368",
+      {type:"say", kind:"Teach-back", secs:60, ref:"p.369",
        prompt:"Teach a new student the full sequence of conduct in the do jang, from entering to leaving.",
        model:"On entering, bow to the ITF flag, then bow to the instructor at a proper distance, and exchange greetings with other students. Before training, bow to the instructor and recite the oath. After training, meditate for one minute, bow to the instructor again before dismissal, and bow to the flag before leaving.",
-       rubric:[{point:"All eight steps named in order", ref:"p.368"}]}
+       rubric:[{point:"All eight steps named in order", ref:"p.369"}]}
      ]},
 
     {id:"m8b", week:1, title:"The student oath", outcomes:["m8o1"], video:"",
      summary:["Five lines, widening in scope: from personal conduct, to never misusing the art, to building a more peaceful world."],
      steps:[
       G("What does the student oath's final line commit a student to?", ["Winning competitions","Building a more peaceful world","Never losing a sparring match","Learning all 24 patterns"], 1, "I shall build a more peaceful world.", "p.367"),
-      R("Five widening commitments", "p.367", ["I shall observe the tenets of Taekwon-Do. I shall respect the instructor and seniors. I shall never misuse Taekwon-Do.","I shall be a champion of freedom and justice. I shall build a more peaceful world."],
+      R("Five widening commitments", "p.368", ["I shall observe the tenets of Taekwon-Do. I shall respect the instructor and seniors. I shall never misuse Taekwon-Do.","I shall be a champion of freedom and justice. I shall build a more peaceful world."],
         {diagram:"studentOath"}),
       C(["m8c02"]),
       {type:"say", kind:"Explain it", secs:60, ref:"p.367",
@@ -72,39 +72,39 @@
     {id:"m8c_l", week:1, title:"Do jang regulations", outcomes:["m8o2"], video:"",
      summary:["Rules that protect the training hall itself — no smoking, no food or drink, no shoes — plus two rules that protect the instructor's authority over the class."],
      steps:[
-      G("Which of these requires the instructor's explicit permission?", ["Wearing a do bok","Teaching another student","Bowing to the flag","Reciting the oath"], 1, "No one is allowed to teach without the instructor's permission.", "p.368"),
-      R("Protecting the hall, and the instructor's authority", "p.368", ["Smoking, swearing or idle chatter, alcohol, soft drinks, food, and shoes are all prohibited in the do jang.","No one may teach, or leave class, without the instructor's permission — and the official dobok must be worn during class."],
+      G("Which of these requires the instructor's explicit permission?", ["Wearing a do bok","Teaching another student","Bowing to the flag","Reciting the oath"], 1, "No one is allowed to teach without the instructor's permission.", "p.369"),
+      R("Protecting the hall, and the instructor's authority", "p.369", ["Smoking, swearing or idle chatter, alcohol, soft drinks, food, and shoes are all prohibited in the do jang.","No one may teach, or leave class, without the instructor's permission — and the official dobok must be worn during class."],
         {diagram:"dojangRegulations"}),
       C(["m8c03"]),
-      {type:"say", kind:"Teach-back", secs:60, ref:"p.368",
+      {type:"say", kind:"Teach-back", secs:60, ref:"p.369",
        prompt:"Teach a colour belt four of the do jang regulations.",
        model:"No smoking, no swearing or idle chatter, and no alcohol, soft drinks or food are allowed in the do jang. Shoes aren't worn, the official dobok is required, and nobody may teach or leave class without the instructor's permission.",
-       rubric:[{point:"At least four correct regulations named", ref:"p.368"}]}
+       rubric:[{point:"At least four correct regulations named", ref:"p.369"}]}
      ]},
 
     {id:"m8d", week:1, title:"Bowing in to class", outcomes:["m8o2"], video:"",
      summary:["Charyot (attention), check the class, address the instructor by their correct title, then Kyong Ye (bow) while saying 'Taekwon'."],
      steps:[
-      G("What word is said while bowing during the bowing-in sequence?", ["Charyot","Kyong Ye","Taekwon","Sabumnim"], 2, "Everyone bows while saying 'Taekwon'.", "p.368"),
-      R("Four steps to bow in a class", "p.368", ["Stand at attention and shout 'Charyot'; check the class is at attention.","Address the instructor by the correct title for their degree; shout 'Kyong Ye' and everyone bows while saying 'Taekwon'."],
+      G("What word is said while bowing during the bowing-in sequence?", ["Charyot","Kyong Ye","Taekwon","Sabumnim"], 2, "Everyone bows while saying 'Taekwon'.", "p.415; ITF Protocol p.3"),
+      R("Four steps to bow in a class", "p.415; ITF Protocol p.3", ["Stand at attention and shout 'Charyot'; check the class is at attention.","Address the instructor by the correct title for their degree; shout 'Kyong Ye' and everyone bows while saying 'Taekwon'."],
         {picture:"A military parade's call to attention — the same crisp, single-word commands that bring a room to focus instantly."}),
       C(["sp01"]),
-      {type:"say", kind:"Teach-back", secs:60, ref:"p.368",
+      {type:"say", kind:"Teach-back", secs:60, ref:"p.415; ITF Protocol p.3",
        prompt:"Teach a colour belt the four steps of bowing in to a class.",
        model:"First, stand at attention and shout 'Charyot', and check the class is at attention. Then address the instructor by the correct title for their degree, shout 'Kyong Ye', and everyone bows while saying 'Taekwon'.",
-       rubric:[{point:"All four steps named in order", ref:"p.368"}]}
+       rubric:[{point:"All four steps named in order", ref:"p.415; ITF Protocol p.3"}]}
      ]},
 
     {id:"m8e", week:1, title:"The Taekwon-Do handshake", outcomes:["m8o2"], video:"",
      summary:["Two reasons for the handshake: showing you have no hidden agenda, and showing the weight of your respect."],
      steps:[
-      G("What does the Taekwon-Do handshake show, besides respect?", ["Physical strength","That you have no hidden agenda","Your current rank","That you've won a competition"], 1, "To show you have no hidden agenda, and to show the weight of your respect for the other person.", "p.368"),
-      R("A small, deliberate gesture", "p.368", ["The Taekwon-Do handshake carries two meanings: it shows you have no hidden agenda, and it shows the weight of your respect for the other person."]),
+      G("What does the Taekwon-Do handshake show, besides respect?", ["Physical strength","That you have no hidden agenda","Your current rank","That you've won a competition"], 1, "To show you have no hidden agenda, and to show the weight of your respect for the other person.", "ITF Official Protocol – Rules & Regulations (2017)"),
+      R("A small, deliberate gesture", "ITF Official Protocol – Rules & Regulations (2017)", ["The Taekwon-Do handshake carries two meanings: it shows you have no hidden agenda, and it shows the weight of your respect for the other person."]),
       C(["sp02"]),
-      {type:"say", kind:"Explain it", secs:45, ref:"p.368",
+      {type:"say", kind:"Explain it", secs:45, ref:"ITF Official Protocol – Rules & Regulations (2017)",
        prompt:"In under a minute: what are the two reasons for the Taekwon-Do handshake?",
        model:"It shows you have no hidden agenda, and it shows the weight of your respect for the other person.",
-       rubric:[{point:"Both reasons given", ref:"p.368"}]}
+       rubric:[{point:"Both reasons given", ref:"ITF Official Protocol – Rules & Regulations (2017)"}]}
      ]},
 
     {id:"m8f", week:1, title:"Week 1 checkpoint", outcomes:["m8o1","m8o2"], video:"",
@@ -131,7 +131,7 @@
      summary:["Never tire of learning, never betray the instructor — and in between, loyalty, example-setting, and a willingness to sacrifice for the art."],
      steps:[
       G("According to the book, what should a student do if they adopt a technique from another do jang that their instructor disapproves of?", ["Keep using it privately","Discard it immediately, or train where it was learned","Argue with the instructor until they agree","Teach it to junior students anyway"], 1, "The student must discard it immediately or train at the gym where the technique was learned.", "p.44"),
-      R("Ten points, one spirit", "p.44", ["A good student is willing to sacrifice for the art, sets a good example for lower grades, and is always loyal — never criticising the instructor, Taekwon-Do, or the teaching methods.","A student's conduct outside the do jang reflects on the art and the instructor, and a student must always be eager to learn and ask questions."],
+      R("Ten points, one spirit", "p.45", ["A good student is willing to sacrifice for the art, sets a good example for lower grades, and is always loyal — never criticising the instructor, Taekwon-Do, or the teaching methods.","A student's conduct outside the do jang reflects on the art and the instructor, and a student must always be eager to learn and ask questions."],
         {picture:"An apprentice whose reputation outside the workshop still reflects on the master who trained them."}),
       C(["sp18"]),
       {type:"say", kind:"Teach-back", secs:60, ref:"p.44",
@@ -255,7 +255,7 @@
       {type:"say", kind:"Viva", secs:60, ref:"p.367-368",
        prompt:"List the eight-step sequence of conduct in the do jang, from entering to leaving.",
        model:"Bow to the ITF flag entering, bow to the instructor, exchange greetings, bow before training, recite the oath, meditate for one minute after training, bow before dismissal, and bow to the flag before leaving.",
-       rubric:[{point:"All eight steps named, roughly in order", ref:"p.368"}]},
+       rubric:[{point:"All eight steps named, roughly in order", ref:"p.369"}]},
       {type:"say", kind:"Viva", secs:60, ref:"p.45-46",
        prompt:"What two broad qualities must a qualified instructor combine?",
        model:"The qualities of a scholar and a soldier, so that spirit and technique are taught together, producing pupils of noble character and outstanding skill.",

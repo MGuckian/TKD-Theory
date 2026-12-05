@@ -17,6 +17,7 @@ var COURSE = {
     {id:"m7", n:7, title:"Organisation and rules", blurb:"Rank, testing, competition, ITF/ITA, umpiring", weeks:3, lessons:18},
     {id:"m8", n:8, title:"Instructor practice", blurb:"Class etiquette, teaching method, error correction, ethics", weeks:3, lessons:18}
   ],
+  defaultTarget: "2027-05-06",
   capstone: {title:"Capstone: revision and viva rehearsal", weeks:3},
   content: {}
 };

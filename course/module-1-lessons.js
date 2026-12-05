@@ -7,7 +7,7 @@
 
   m.lists = {
     tenets: {title:"The five tenets, with Korean", ref:"p.12", items:[
-      "Courtesy · Ye Ui","Integrity · Yom Chi","Perseverance · In Nae","Self-Control · Guk Gi","Indomitable Spirit · Baekjul Boolgul"]},
+      "Courtesy · Ye Ui","Integrity · Yom Chi","Perseverance · In Nae","Self-Control · Guk Gi","Indomitable Spirit · Baekjul Boolgool"]},
     courtesy: {title:"The nine elements of courtesy", ref:"p.12", palace:true, items:[
       "Give way to one another (mutual concession)",
       "Be ashamed of your own vices; reject them in others",
@@ -61,7 +61,7 @@
     ["Yom Chi","Integrity","yom = upright, chi = shame","p.12"],
     ["In Nae","Perseverance","both syllables: endure","p.12"],
     ["Guk Gi","Self-Control","guk = overcome, gi = oneself","p.12"],
-    ["Baekjul Boolgul","Indomitable Spirit","a hundred times bent, never yielding","p.12"],
+    ["Baekjul Boolgool","Indomitable Spirit","a hundred times bent, never yielding","p.12"],
     ["Taekwon-Do Goosung","Composition of Taekwon-Do","goosung = structure","p.725"],
     ["Soonhwan Do","Cycle of Taekwon-Do","soonhwan = circulation","p.725"],
     ["Dallyon","Conditioning; in the military parallel, maintenance of equipment","","p.725"],
@@ -144,7 +144,7 @@
      ]},
 
     {id:"m1d", week:1, title:"The tenets: courtesy", outcomes:["m1o2"], video:"",
-     summary:["Five tenets: Courtesy (Ye Ui), Integrity (Yom Chi), Perseverance (In Nae), Self-Control (Guk Gi), Indomitable Spirit (Baekjul Boolgul).","Courtesy has nine listed elements (the club lists five of them).","Success in training depends largely on observing the tenets."],
+     summary:["Five tenets: Courtesy (Ye Ui), Integrity (Yom Chi), Perseverance (In Nae), Self-Control (Guk Gi), Indomitable Spirit (Baekjul Boolgool).","Courtesy has nine listed elements (the club lists five of them).","Success in training depends largely on observing the tenets."],
      steps:[
       G("How many elements of courtesy does the encyclopaedia list?", ["Three","Five","Nine","Twelve"], 2, "Nine. The club syllabus lists only five of them, so know both.", "p.12"),
       R("Five tenets", "p.12", ["Courtesy, Integrity, Perseverance, Self-Control, Indomitable Spirit.","The book says success or failure in training depends largely on how they are observed."],
@@ -182,13 +182,13 @@
       R("Self-Control (Guk Gi)", "p.14", ["Losing control in free sparring can injure both people.","Living or working beyond your capability is also a lack of self-control."],
         {picture:"A head kick stopped a hand's width from the face. That is skill under control."}),
       C(["t10","m1c08"]),
-      R("Indomitable Spirit (Baekjul Boolgul)", "p.14", ["Leonidas and his 300 Spartans held Thermopylae against Xerxes' far larger army.","Faced with injustice, a student acts without fear, whatever the odds. Confucius: failing to speak out against injustice is cowardice."],
+      R("Indomitable Spirit (Baekjul Boolgool)", "p.14", ["Leonidas and his 300 Spartans held Thermopylae against Xerxes' far larger army.","Faced with injustice, a student acts without fear, whatever the odds. Confucius: failing to speak out against injustice is cowardice."],
         {picture:"Three hundred shields in a narrow pass, facing an army that fills the valley."}),
       C(["t11","t12"]),
       D("tenets"),
       {type:"say", kind:"Explain it", secs:120, ref:"p.12–14",
        prompt:"Name the five tenets with Korean terms, and give one book example for each.",
-       model:"Courtesy, Ye Ui: e.g. distinguishing senior from junior. Integrity, Yom Chi: e.g. never rigging breaking boards. Perseverance, In Nae: Robert the Bruce and the spider. Self-Control, Guk Gi: control in free sparring; Lao-Tzu on overcoming oneself. Indomitable Spirit, Baekjul Boolgul: Leonidas and the 300 at Thermopylae.",
+       model:"Courtesy, Ye Ui: e.g. distinguishing senior from junior. Integrity, Yom Chi: e.g. never rigging breaking boards. Perseverance, In Nae: Robert the Bruce and the spider. Self-Control, Guk Gi: control in free sparring; Lao-Tzu on overcoming oneself. Indomitable Spirit, Baekjul Boolgool: Leonidas and the 300 at Thermopylae.",
        rubric:[{point:"All five tenets in order", ref:"p.12"},{point:"All five Korean terms", ref:"p.12"},{point:"Examples for courtesy and integrity", ref:"p.12–13"},{point:"Robert the Bruce", ref:"p.13"},{point:"Examples for self-control and indomitable spirit", ref:"p.14"}]}
      ]},
 

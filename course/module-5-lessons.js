@@ -40,7 +40,7 @@
      summary:["Before free sparring was developed, students had no safe way to test their skill against a moving opponent.","A pattern is a fixed sequence of mostly attack/defence movements against imaginary opponents — fundamental movement is to pattern as a letter is to a word."],
      steps:[
       G("Why did patterns need to be invented in the first place?", ["For religious ceremony","Free sparring hadn't been developed yet, so students had no safe way to test skill","To replace fundamental movements entirely","Because sparring was banned"], 1, "Free sparring didn't exist yet, so individual advancement was hindered until patterns were invented.", "p.523"),
-      R("A practical problem, not a tradition for its own sake", "p.523", ["Under old law, similar to Hammurabi's code, testing skill against a real opponent was far too risky.","Since free sparring hadn't been developed, individual advancement was hindered.","An imaginative practitioner created the first patterns to solve exactly this problem."],
+      R("A practical problem, not a tradition for its own sake", "p.524", ["Under old law, similar to Hammurabi's code, testing skill against a real opponent was far too risky.","Since free sparring hadn't been developed, individual advancement was hindered.","An imaginative practitioner created the first patterns to solve exactly this problem."],
         {picture:"A flight simulator before the first real flight — a safe way to rehearse something too risky to test for real."}),
       C(["m5c01"]),
       R("Built from fundamental movements", "p.523", ["A pattern is various fundamental movements, mostly attack or defence techniques, set to a fixed or logical sequence.","If a fundamental movement is like a single letter, a pattern is like a whole word built from those letters."],
@@ -56,7 +56,7 @@
      summary:["Pattern practice develops sparring technique, flexibility, body shifting, muscle and breath control.","Patterns are a more critical barometer of technique than sparring is."],
      steps:[
       G("According to the book, what does sparring mainly show, compared to patterns?", ["Exactly how correct someone's technique is","Only that an opponent is more or less advanced","Nothing useful at all","Only speed, not technique"], 1, "Sparring shows advancement level; patterns more critically evaluate actual technique.", "p.523"),
-      R("More than just technique drilling", "p.523", ["Pattern practice develops sparring technique, flexibility, body shifting, muscle building and breath control.","It develops fluid, smooth, rhythmical movement, and certain special techniques unobtainable elsewhere."]),
+      R("More than just technique drilling", "p.524", ["Pattern practice develops sparring technique, flexibility, body shifting, muscle building and breath control.","It develops fluid, smooth, rhythmical movement, and certain special techniques unobtainable elsewhere."]),
       C(["m5c03"]),
       {type:"say", kind:"Explain it", secs:60, ref:"p.523",
        prompt:"In one minute: explain what pattern practice develops, and why it's a better barometer of technique than sparring.",
@@ -68,7 +68,7 @@
      summary:["A pattern must begin and end at exactly the same spot, with correct posture and the right muscle tension throughout."],
      steps:[
       G("What does beginning and ending a pattern at exactly the same spot indicate?", ["Nothing in particular","The performer's accuracy","How fast they performed it","Their belt rank"], 1, "It indicates the performer's accuracy.", "p.523"),
-      R("Spot, posture, tension", "p.523", ["A pattern should begin and end at exactly the same spot — this indicates accuracy.","Correct posture and facing must be maintained at all times.","Muscles should be tensed or relaxed at the proper critical moments."],
+      R("Spot, posture, tension", "p.524", ["A pattern should begin and end at exactly the same spot — this indicates accuracy.","Correct posture and facing must be maintained at all times.","Muscles should be tensed or relaxed at the proper critical moments."],
         {diagram:"performingPrinciples", picture:"A boomerang's flight — thrown and returned to the exact same hand."}),
       C(["m5c04"]),
       {type:"say", kind:"Teach-back", secs:60, ref:"p.523",
@@ -80,7 +80,7 @@
     {id:"m5e", week:1, title:"Principles of performing patterns, part 2", outcomes:["m5o3"], video:"",
      summary:["Rhythm, correct acceleration/deceleration, knowing the purpose of each movement, realism, and equal left/right distribution round out the principles."],
      steps:[
-      R("Rhythm, realism, and balance", "p.523", ["Perform with rhythmic movement and no stiffness, accelerating or decelerating as instructed.","Perfect each pattern before moving to the next, and know the purpose of each movement.","Perform with realism, distributing attack and defence equally between left and right hands and feet."]),
+      R("Rhythm, realism, and balance", "p.524", ["Perform with rhythmic movement and no stiffness, accelerating or decelerating as instructed.","Perfect each pattern before moving to the next, and know the purpose of each movement.","Perform with realism, distributing attack and defence equally between left and right hands and feet."]),
       C(["m5c05"]),
       {type:"say", kind:"Explain it", secs:60, ref:"p.523",
        prompt:"In one minute: name the remaining principles of performing patterns correctly.",
@@ -177,7 +177,7 @@
      summary:["Kwang-Gae's 39 movements mark the year he took the throne, 391 AD.","Po-Eun honors a loyal poet; Ge-Baek honors a general famed for strict discipline."],
      steps:[
       G("What do Kwang-Gae's 39 movements represent?", ["His age at death","The last two digits of 391 AD, the year he took the throne","391 patriots","The size of his army"], 1, "391 AD, the year he came to the throne — last two digits give 39.", "p.526"),
-      R("The first black-belt patterns", "p.526", ["Kwang-Gae: 19th King of Koguryo, regained lost territory; 39 movements from 391 AD.","Po-Eun: pseudonym of the loyal poet Chong Mong-Chu.","Ge-Baek: a general in the Baek Je Dynasty, known for severe discipline."]),
+      R("The first black-belt patterns", "p.525", ["Kwang-Gae: 19th King of Koguryo, regained lost territory; 39 movements from 391 AD.","Po-Eun: pseudonym of the loyal poet Chong Mong-Chu.","Ge-Baek: a general in the Baek Je Dynasty, known for severe discipline."]),
       C(["pn10","pn11","pn12"]),
       {type:"say", kind:"Explain it", secs:60, ref:"p.526",
        prompt:"In one minute: explain Kwang-Gae, Po-Eun and Ge-Baek.",

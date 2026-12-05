@@ -38,7 +38,7 @@
       R("From rehearsal to the real thing", "p.598", ["Sparring is the physical application of attack and defence technique, gained from pattern and fundamental exercise, against an actual moving opponent.","It's indispensable for promoting fighting spirit and courage, training the eyes to read tactics, and forging the attacking/blocking tools."],
         {picture:"A pilot moving from the simulator to an actual flight — the techniques are the same, but now something is actually moving back."}),
       C(["m6c01"]),
-      R("Left blocks, right attacks", "p.598", ["Blocking begins with the left hand or foot, attacking with the right — with few exceptions.","A student should still familiarize themselves equally with both sides."]),
+      R("Left blocks, right attacks", "p.599", ["Blocking begins with the left hand or foot, attacking with the right — with few exceptions.","A student should still familiarize themselves equally with both sides."]),
       C(["m6c02"]),
       {type:"say", kind:"Explain it", secs:60, ref:"p.598",
        prompt:"In one minute: what is sparring, and what's the general left/right convention?",
@@ -63,7 +63,7 @@
      summary:["Both players stand a full stance apart, bow before and after, gaze at the opponent's eyes, and alternate attack and defence."],
      steps:[
       G("What must both players do before and after each prearranged sparring exercise?", ["Shake hands only","Bow to each other","Remove their belts","Nothing special"], 1, "Bow to each other before and after each exercise.", "p.598"),
-      R("Stance, bow, gaze, alternate", "p.598", ["Both players stand a full stance-length apart, facing each other.","Bow to each other before and after each exercise, and gaze at the opponent's eyes at all times.","Attack and defence are conducted alternately between the two players."]),
+      R("Stance, bow, gaze, alternate", "p.599", ["Both players stand a full stance-length apart, facing each other.","Bow to each other before and after each exercise, and gaze at the opponent's eyes at all times.","Attack and defence are conducted alternately between the two players."]),
       C(["m6c04"]),
       {type:"say", kind:"Teach-back", secs:60, ref:"p.598",
        prompt:"Teach a colour belt the opening principles of prearranged sparring: distance, bowing, gaze and turn-taking.",
@@ -75,7 +75,7 @@
      summary:["Blocks land just before impact, dodges create room for a one-motion counter, and a counter-attack comes immediately, once only."],
      steps:[
       G("How many times should a counter-attack be executed in prearranged sparring?", ["As many as needed","Only once","Twice","Until the opponent falls"], 1, "Limited to one time only.", "p.598"),
-      R("Timing the response", "p.598", ["A block should land just before the attacking tool reaches the vital spot.","A dodge must create enough distance for an easy one-motion counter-attack.","A counter-attack comes immediately after the last defence, limited to one time only."]),
+      R("Timing the response", "p.599", ["A block should land just before the attacking tool reaches the vital spot.","A dodge must create enough distance for an easy one-motion counter-attack.","A counter-attack comes immediately after the last defence, limited to one time only."]),
       C(["m6c05"]),
       {type:"say", kind:"Explain it", secs:60, ref:"p.598",
        prompt:"In one minute: explain the timing principles for blocking, dodging and counter-attacking in prearranged sparring.",
@@ -87,7 +87,7 @@
      summary:["One Way locks attack to stepping forward and defence to stepping backward.","Two Way frees both attack and defence to move in either direction."],
      steps:[
       G("In One Way three-step sparring, when is the attack executed?", ["Only while stepping forward","Only while stepping backward","Either direction","Standing still"], 0, "One Way: attack only while stepping forward, defence only while stepping backward.", "p.598"),
-      R("Locked versus free direction", "p.598", ["One Way (Han Chok): attack only while stepping forward, defence only while stepping backward.","Two Way (Yang Chok): both attack and defence can be executed while stepping either forward or backward."]),
+      R("Locked versus free direction", "p.599", ["One Way (Han Chok): attack only while stepping forward, defence only while stepping backward.","Two Way (Yang Chok): both attack and defence can be executed while stepping either forward or backward."]),
       C(["m6c06"]),
       {type:"say", kind:"Teach-back", secs:60, ref:"p.598",
        prompt:"Teach a colour belt the difference between One Way and Two Way three-step sparring.",

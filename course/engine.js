@@ -21,7 +21,7 @@ var Course = (function(){
 
   // ---------- storage ----------
   function defaultCS(){
-    return {v:2, startDate:null, lastReview:null, streak:0, lastDate:null,
+    return {v:2, startDate:null, targetDate:null, lastReview:null, streak:0, lastDate:null,
       settings:{size:"l", theme:"dark", rate:0.85, autoKorean:true},
       cards:{}, dumps:{}, lessons:{}, tasks:{}, classLog:{}, checkpoints:{}, rechecks:{}, viva:[]};
   }
@@ -197,8 +197,20 @@ var Course = (function(){
     for(var c=0;c<COURSE.capstone.weeks;c++) out.push({week:w++, capstone:true, weekInModule:c+1, lessons:[]});
     return out;
   }
+  // Plan weeks are squeezed or stretched so the whole plan lands on the target date.
+  function targetDate(){ return cs.targetDate || COURSE.defaultTarget || null; }
+  function pace(){
+    var t = targetDate();
+    if(!cs.startDate || !t) return 1;
+    var cal = daysBetween(cs.startDate, t)/7;
+    return cal > 1 ? Math.max(1, weeks().length/cal) : 1;
+  }
+  function lessonsPerWeek(){
+    var n = 0; weeks().forEach(function(w){ n += w.lessons.length; });
+    return Math.round(n/Math.max(1, weeks().length/pace())*10)/10;
+  }
   function currentWeek(){
-    var n = Math.floor(daysBetween(cs.startDate, todayISO())/7)+1;
+    var n = Math.floor(daysBetween(cs.startDate, todayISO())/7*pace())+1;
     return Math.max(1, Math.min(n, weeks().length));
   }
   function paceNote(){
@@ -405,7 +417,8 @@ var Course = (function(){
       '<div class="eyebrow">'+COURSE.capstone.weeks+' weeks</div><div class="voice c-mod-title">'+esc(COURSE.capstone.title)+'</div>';
     if(!ct){ return html+'<div class="c-sub" style="margin-top:8px;">Being built</div></div>'; }
     if(!unlocked){ html += '<div class="c-sub" style="margin-top:8px;">Unlocks once Module 8 is fully gated (mastery, explain tasks and checkpoint)</div></div>'; return html; }
-    html += '<div class="c-h" style="margin-top:4px;">IIC readiness checklist</div>';
+    html += '<div class="c-sub" style="margin-top:8px;">Sit the ITF International Instructor online exam only after your mock exam is above '+COURSE.gate.checkpoint+'%. It is over 100 questions, needs 100% to pass, and allows one attempt at the whole test. Finish it well before your grading.</div>';
+    html += '<div class="c-h" style="margin-top:8px;">IIC readiness checklist</div>';
     html += ct.checklist.map(function(s){
       var names = s.modules.map(function(mid){ var m = moduleOf(mid); return m ? "M"+m.n : mid; }).join(", ");
       return '<div class="c-orow"><div class="c-otext">'+esc(s.section)+'</div><div class="c-sub">'+names+' &middot; '+esc(s.note)+'</div></div>';
@@ -419,7 +432,7 @@ var Course = (function(){
   function renderPlan(){
     var cw = currentWeek(), rows = "";
     weeks().forEach(function(w){
-      var start = addDays(cs.startDate, (w.week-1)*7);
+      var start = addDays(cs.startDate, Math.round((w.week-1)*7/pace()));
       var title = w.capstone ? "Capstone · revision and viva" : "Module "+w.module.n+": "+w.module.title;
       var items = w.lessons.length
         ? w.lessons.map(function(l){ return '<div class="c-pl'+(lessonDone(l.id)?' ok':'')+'">'+(lessonDone(l.id)?'&#10003; ':'&#9675; ')+l.n+' '+esc(l.title)+'</div>'; }).join("")
@@ -431,7 +444,10 @@ var Course = (function(){
     return '<div class="fade-in">'+topNav("Weekly plan")+
       '<p class="c-sub" style="margin:6px 0 12px;">Most days: one 12-minute lesson plus a few minutes of review. Once a week: one task in your own class.</p>'+
       '<label class="c-sub" for="c-start">Course start date</label>'+
-      '<input type="date" id="c-start" class="c-date" value="'+cs.startDate+'">'+rows+'</div>';
+      '<input type="date" id="c-start" class="c-date" value="'+cs.startDate+'">'+
+      '<label class="c-sub" for="c-target" style="display:block;margin-top:10px;">Finish the whole plan by</label>'+
+      '<input type="date" id="c-target" class="c-date" value="'+(targetDate()||"")+'">'+
+      '<p class="c-sub" style="margin:6px 0 12px;">'+(targetDate() ? 'That is about '+lessonsPerWeek()+' lessons a week. Leave a few weeks before your grading for rehearsal.' : '')+'</p>'+rows+'</div>';
   }
 
   function renderOutcomes(){
@@ -778,6 +794,8 @@ var Course = (function(){
     });
     var start = byId("c-start");
     if(start) start.onchange = function(){ if(start.value){ cs.startDate = start.value; saveCS(); render(); } };
+    var tgt = document.getElementById('c-target');
+    if(tgt) tgt.onchange = function(){ if(tgt.value){ cs.targetDate = tgt.value; saveCS(); render(); } };
     on("c-listen-recap", function(){
       var t = recapTexts();
       speakQueue(t.length ? t : ["Nothing to recap yet. Finish your first lesson, and its summary will play here."]);

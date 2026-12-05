@@ -300,16 +300,16 @@
      ]},
 
     {id:"m4x", week:4, title:"General terms: block-shape names and qualifiers", outcomes:["m4o8"], video:"",
-     summary:["Several blocks are named for their shape: U-shape, mountain, and twin crescent.","Checking, straight and back-of-hand are qualifiers that attach to many techniques."],
+     summary:["Several blocks are named for their shape: U-shape, mountain, and double arc-hand.","Checking, straight and back-of-hand are qualifiers that attach to many techniques."],
      steps:[
       G("What does San Makgi mean?", ["U-shape block","Mountain (W-shape) block","Circular block","Hooking block"], 1, "San Makgi — mountain, or W-shape, block, named for its silhouette.", "p.191"),
-      R("Named for their shape", "p.135,191,194,310", ["Digutcha Makgi and Digutja Jirugi (U-shape block/punch) are named for the U their arms trace.","San Makgi (mountain/W-shape block) and Doobandalson Makgi (twin crescent-hand block).","Momchau Makgi and Momchau Chagi (checking block/kick) stop an attack before it lands."]),
+      R("Named for their shape", "p.135,191,194,310", ["Digutja Makgi and Digutja Jirugi (U-shape block/punch) are named for the U their arms trace.","San Makgi (mountain/W-shape block) and Doo Bandalson Makgi (double arc-hand block).","Momchau Makgi and Momchau Chagi (checking block/kick) stop an attack before it lands."]),
       C(["tm33","tm34","tm35","tm36","tm37"]),
-      R("Common qualifiers", "p.191", ["Ghutja Makgi (L-shape block).","Back of the hand (backhand) and Straight (as in Sun Palkup, straight elbow) describe the tool's shape or path, not a whole technique on their own."]),
+      R("Common qualifiers", "p.191", ["Gutja Makgi (nine-shape block, tracing the Korean character for nine).","Back of the hand (backhand) and Straight (as in Sun Palkup, straight elbow) describe the tool's shape or path, not a whole technique on their own."]),
       C(["tm38","tm39","tm40","tm41"]),
       {type:"say", kind:"Teach-back", secs:60, ref:"p.135-310",
        prompt:"Teach a colour belt three block names that are named for their shape.",
-       model:"Digutcha Makgi is U-shape block, San Makgi is mountain or W-shape block, and Doobandalson Makgi is twin crescent-hand block — each named directly after the shape it traces.",
+       model:"Digutja Makgi is U-shape block, San Makgi is mountain or W-shape block, and Doo Bandalson Makgi is double arc-hand block — each named directly after the shape it traces.",
        rubric:[{point:"At least three shape-named blocks given", ref:"p.135-310"},{point:"Shape-naming logic explained", ref:"p.135-310"}]}
      ]},
 

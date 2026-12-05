@@ -25,7 +25,7 @@ COURSE.content.m1 = {
     mc01:"p.26",mc02:"p.27",mc03:"p.27",mc04:"p.28",mc05:"p.29",mc06:"p.29",mc07:"p.29",mc08:"p.27",mc09:"p.27",ph14:"p.27; Club (1st Kup)",
     ph01:"p.47",ph02:"p.48",ph03:"p.48",ph04:"p.48",ph05:"p.48",
     or01:"p.20",or02:"p.18",or03:"p.18",or04:"p.18",or05:"p.19",or06:"p.19",or07:"p.19",or08:"p.18",or09:"p.18",
-    hs01:"p.23",hs02:"p.747",hs03:"p.23",hs04:"p.23",hs05:"p.24",hs06:"p.23",hs07:"p.23",hs08:"p.24",hs09:"p.24",hs10:"p.752",hs11:"p.752",hs12:"p.755"
+    hs01:"p.10",hs02:"p.747",hs03:"p.23",hs04:"p.23",hs05:"p.24",hs06:"p.23",hs07:"p.23",hs08:"p.24",hs09:"p.24",hs10:"p.752",hs11:"p.752",hs12:"p.755"
   },
 
   // Korean hooks built from the Sino-Korean (Hanja) roots of each term. The Hanja are not
@@ -36,7 +36,7 @@ COURSE.content.m1 = {
     t04:"Yom Chi (廉恥): yom = upright and incorruptible, chi = shame. Integrity is having the conscience to feel shame when wrong.",
     t05:"In Nae (忍耐): both syllables mean to endure or bear. Perseverance is enduring, then enduring again.",
     t06:"Guk Gi (克己): guk = overcome, gi = oneself. Self-control is literally overcoming oneself, which is exactly Lao-Tzu's point.",
-    t07:"Baekjul Boolgul (百折不屈): baek = a hundred, jul = to be broken or bent, bool = not, gul = to yield. Bent a hundred times, never yielding.",
+    t07:"Baekjul Boolgool (百折不屈): baek = a hundred, jul = to be broken or bent, bool = not, gul = to yield. Bent a hundred times, never yielding.",
     mc01:"Jungshin Sooyang (精神修養): jungshin = spirit or mind, sooyang = cultivation. Moral culture is cultivating the mind.",
     mc03:"In (仁): the classical virtue of benevolence or humaneness.",
     mc04:"Ui (義): rightness or justice. Not the same syllable as the 'ui' in Ye Ui.",

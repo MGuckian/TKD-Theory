@@ -12,10 +12,10 @@
     instructorTitles: {title:"Instructor titles by degree", ref:"p.373", items:[
       "1st-3rd degree — Boosabum (Assistant Instructor)","4th-6th degree — Sabum (Instructor)",
       "7th-8th degree — Sahyun (Master)","9th degree — Saseong (Grand Master)"]},
-    sparringOffences: {title:"Fouls, warnings and disqualification", ref:"p.737", items:[
+    sparringOffences: {title:"Fouls, warnings and disqualification", ref:"ITF Tournament Rules (current)", items:[
       "Foul: minus point, three fouls disqualifies","Warning: recorded, every three costs a point",
       "Disqualification: ends the match outright"]},
-    scoringPoints: {title:"Sparring points and pattern marking", ref:"p.738", items:[
+    scoringPoints: {title:"Sparring points and pattern marking", ref:"ITF Tournament Rules (current)", items:[
       "1 point — hand technique to a legal target","2 points — kick to the body",
       "3 points — kick to a legal target on the head","Patterns: start at 10, deduct 0.2 or 0.5 per error"]},
     judgingLines: {title:"The three judging lines", ref:"p.105-106", items:[
@@ -24,7 +24,7 @@
 
   m.classTasks = [
     {week:1, task:"Ask a colour belt which instructor title applies to your own current (or target) degree, and why.", ref:"p.373"},
-    {week:2, task:"Walk a sparring class through what a warning costs versus what a foul costs, before the round starts.", ref:"p.737"},
+    {week:2, task:"Walk a sparring class through what a warning costs versus what a foul costs, before the round starts.", ref:"ITF Tournament Rules (current)"},
     {week:3, task:"After a pattern competition or mock grading, explain to a student why breaking demonstrations are never allowed to use tricks.", ref:"p.741"}
   ];
 
@@ -134,40 +134,40 @@
     {id:"m7i", week:2, title:"Fouls and warnings in sparring", outcomes:["m7o4"], video:"",
      summary:["A foul costs a minus point and three fouls disqualifies; a warning is recorded and every three costs a point."],
      steps:[
-      G("How many fouls does it take to disqualify a competitor?", ["One","Two","Three","Five"], 2, "Three fouls in a match results in disqualification.", "p.737"),
-      R("Fouls versus warnings", "p.737", ["A foul gives a minus point; three fouls in a match disqualifies the competitor.","A warning is recorded; every three warnings costs the competitor one point."],
+      G("How many fouls does it take to disqualify a competitor?", ["One","Two","Three","Five"], 2, "Three fouls in a match results in disqualification.", "ITF Tournament Rules (current)"),
+      R("Fouls versus warnings", "ITF Tournament Rules (current)", ["A foul gives a minus point; three fouls in a match disqualifies the competitor.","A warning is recorded; every three warnings costs the competitor one point."],
         {diagram:"sparringOffences"}),
       C(["sp07","sp08"]),
       C(["sp09","sp10"]),
-      {type:"say", kind:"Teach-back", secs:60, ref:"p.737",
+      {type:"say", kind:"Teach-back", secs:60, ref:"ITF Tournament Rules (current)",
        prompt:"Teach a colour belt the difference between what a foul costs and what a warning costs in sparring.",
        model:"A foul is worth a minus point immediately, and three fouls disqualifies the competitor outright. A warning is only recorded, and it takes three warnings to cost a single point — a lighter penalty for things like stepping out of the ring or falling down.",
-       rubric:[{point:"Foul penalty correct", ref:"p.737"},{point:"Warning penalty correct", ref:"p.737"}]}
+       rubric:[{point:"Foul penalty correct", ref:"ITF Tournament Rules (current)"},{point:"Warning penalty correct", ref:"ITF Tournament Rules (current)"}]}
      ]},
 
     {id:"m7j", week:2, title:"Disqualification offences", outcomes:["m7o4"], video:"",
      summary:["Disqualification ends the match outright, for things far more serious than a single foul — misconduct, losing temper, or three accumulated fouls."],
      steps:[
-      G("Which of these causes a disqualification, rather than just a foul?", ["Stepping out of the ring once","Losing your temper","Falling down by accident","Adjusting your dobok"], 1, "Losing temper is a disqualification offence.", "p.737"),
-      R("Where the match simply stops", "p.737", ["Disqualification offences include misconduct against officials, uncontrolled or excessive contact, receiving three fouls, losing temper, and insulting an opponent or official.","Other disqualification offences include biting or scratching, attacking with the knee, elbow or forehead, and causing loss of consciousness."]),
+      G("Which of these causes a disqualification, rather than just a foul?", ["Stepping out of the ring once","Losing your temper","Falling down by accident","Adjusting your dobok"], 1, "Losing temper is a disqualification offence.", "ITF Tournament Rules (current)"),
+      R("Where the match simply stops", "ITF Tournament Rules (current)", ["Disqualification offences include misconduct against officials, uncontrolled or excessive contact, receiving three fouls, losing temper, and insulting an opponent or official.","Other disqualification offences include biting or scratching, attacking with the knee, elbow or forehead, and causing loss of consciousness."]),
       C(["sp11"]),
-      {type:"say", kind:"Explain it", secs:60, ref:"p.737",
+      {type:"say", kind:"Explain it", secs:60, ref:"ITF Tournament Rules (current)",
        prompt:"In one minute: name three offences serious enough to cause disqualification in sparring.",
        model:"Disqualification offences include misconduct against officials, uncontrolled or excessive contact, receiving three fouls, losing your temper, insulting an opponent, or biting and scratching.",
-       rubric:[{point:"At least three correct disqualification offences named", ref:"p.737"}]}
+       rubric:[{point:"At least three correct disqualification offences named", ref:"ITF Tournament Rules (current)"}]}
      ]},
 
     {id:"m7k", week:2, title:"Scoring points in sparring and patterns", outcomes:["m7o5"], video:"",
      summary:["Hand to a legal target scores 1; a body kick scores 2; a head kick scores 3. Patterns start at 10 and lose 0.2 or 0.5 per error."],
      steps:[
-      G("How many points does a kick to a legal target on the head score?", ["1","2","3","4"], 2, "A kick to the head scores three points.", "p.738"),
-      R("Value rises with difficulty", "p.738", ["One point for a hand technique to a legal target; two points for a kick to the body; three points for a kick to a legal target on the head.","Pattern competitors start at a perfect 10, with judges deducting 0.2 or 0.5 for each error observed."],
+      G("How many points does a kick to a legal target on the head score?", ["1","2","3","4"], 2, "A kick to the head scores three points.", "ITF Tournament Rules (current)"),
+      R("Value rises with difficulty", "ITF Tournament Rules (current)", ["One point for a hand technique to a legal target; two points for a kick to the body; three points for a kick to a legal target on the head.","Pattern competitors start at a perfect 10, with judges deducting 0.2 or 0.5 for each error observed."],
         {diagram:"scoringPoints"}),
       C(["sp12","sp13"]),
-      {type:"say", kind:"Teach-back", secs:60, ref:"p.738",
+      {type:"say", kind:"Teach-back", secs:60, ref:"ITF Tournament Rules (current)",
        prompt:"Teach a colour belt how sparring points are scored, and how pattern scoring works.",
        model:"In sparring, a hand attack to a legal target scores one point, a kick to the body scores two, and a kick to the head scores three. In pattern competition, each competitor starts with a perfect 10 and judges deduct 0.2 or 0.5 points for each error they see.",
-       rubric:[{point:"Sparring point values correct", ref:"p.738"},{point:"Pattern scoring method correct", ref:"p.738"}]}
+       rubric:[{point:"Sparring point values correct", ref:"ITF Tournament Rules (current)"},{point:"Pattern scoring method correct", ref:"ITF Tournament Rules (current)"}]}
      ]},
 
     {id:"m7l", week:2, title:"Week 2 checkpoint", outcomes:["m7o3","m7o4","m7o5"], video:"",
@@ -181,16 +181,16 @@
     {id:"m7m", week:3, title:"Choosing patterns, judging lines, and penalty terms", outcomes:["m7o5","m7o6"], video:"",
      summary:["In black belt pattern competition, one pattern is random from the competitor's grade, one from everything below it.","Judges mark technique against the solar plexus, chest and shoulder lines of the body.","Ju ui is the Korean term for warning; Gam jum is the term for foul."],
      steps:[
-      G("In black belt pattern competition, where is the second pattern drawn from?", ["The competitor's own choice","All remaining patterns up to their current grade","Only the very next grade's pattern","The same pattern as the first"], 1, "The second pattern is chosen at random from all remaining patterns up to their current grade.", "p.738"),
-      R("Random draw, and three lines on the body", "p.738,p.105-106", ["The first pattern is drawn at random from the competitor's own grade; the second from all remaining patterns up to that grade.","Judging also uses three lateral lines on the body: the solar plexus (centre) line, the chest line, and the shoulder line."],
+      G("In black belt pattern competition, where is the second pattern drawn from?", ["The competitor's own choice","All remaining patterns up to their current grade","Only the very next grade's pattern","The same pattern as the first"], 1, "The second pattern is chosen at random from all remaining patterns up to their current grade.", "ITF Tournament Rules (current)"),
+      R("Random draw, and three lines on the body", "ITF Tournament Rules (current); p.105-106", ["The first pattern is drawn at random from the competitor's own grade; the second from all remaining patterns up to that grade.","Judging also uses three lateral lines on the body: the solar plexus (centre) line, the chest line, and the shoulder line."],
         {diagram:"judgingLines"}),
       C(["sp14","sp15"]),
-      R("Two penalty terms", "p.737,Korean-terms.pdf", ["Ju ui — warning.","Gam jum — foul, the heavier of the two penalty terms."]),
+      R("Two penalty terms", "ITF Tournament Rules (current)", ["Kyongko — warning (three warnings cost a point).","Banchik — foul; the point it costs is a Kamjom (gam jum)."]),
       C(["tm25","tm26"]),
-      {type:"say", kind:"Explain it", secs:60, ref:"p.738,p.105-106,Korean-terms.pdf",
+      {type:"say", kind:"Explain it", secs:60, ref:"ITF Tournament Rules (current); p.105-106",
        prompt:"In one minute: how are patterns chosen in black belt competition, what are the three judging lines, and what are the Korean terms for warning and foul?",
        model:"The first pattern is drawn at random from the competitor's own grade, and the second from all remaining patterns up to that grade. Judges assess technique against three lines on the body: the solar plexus line, the chest line, and the shoulder line. Ju ui is warning, and Gam jum is foul.",
-       rubric:[{point:"Pattern-draw rule correct", ref:"p.738"},{point:"All three judging lines named", ref:"p.105-106"},{point:"Both Korean terms correct", ref:"Korean-terms.pdf"}]}
+       rubric:[{point:"Pattern-draw rule correct", ref:"ITF Tournament Rules (current)"},{point:"All three judging lines named", ref:"p.105-106"},{point:"Both Korean terms correct", ref:"Korean-terms.pdf"}]}
      ]},
 
     {id:"m7o", week:3, title:"Why full-contact sparring isn't used in competition", outcomes:["m7o7"], video:"",
@@ -223,10 +223,10 @@
      summary:["A demonstration proves the power of a blow honestly — to both spectators and the student — never through tricks.","Breaking with the forehead is absolutely prohibited, and techniques are performed without rehearsal, to show real reflexive ability."],
      steps:[
       G("According to the book, what is the real purpose of a breaking demonstration?", ["To entertain the crowd above all", "To prove the power of each blow, honestly, to spectators and the student alike", "To show off difficult jumps", "To beat a previous record"], 1, "The real purpose of destruction in demonstrations is to prove the power of each blow, to spectators and to the student.", "p.741"),
-      R("No tricks allowed", "p.741", ["Breaking itself is not Taekwon-Do, as most people misunderstand it to be.","The real purpose of destruction in demonstrations is to prove the power of each blow, both to spectators and to the student — using tricks, such as notched boards, is both foolish and dishonest."],
+      R("No tricks allowed", "p.742", ["Breaking itself is not Taekwon-Do, as most people misunderstand it to be.","The real purpose of destruction in demonstrations is to prove the power of each blow, both to spectators and to the student — using tricks, such as notched boards, is both foolish and dishonest."],
         {picture:"A magician's trick versus an honest feat — only one of them actually proves anything."}),
       C(["dm01","dm03"]),
-      R("Reflex over rehearsal", "p.740", ["Breaking with the forehead is absolutely prohibited in Taekwon-Do.","Since an expert should use techniques reflexly in real combat, every technique is performed in front of spectators immediately, without the benefit of rehearsal."]),
+      R("Reflex over rehearsal", "p.741", ["Breaking with the forehead is absolutely prohibited in Taekwon-Do.","Since an expert should use techniques reflexly in real combat, every technique is performed in front of spectators immediately, without the benefit of rehearsal."]),
       C(["dm02","dm04"]),
       {type:"say", kind:"Teach-back", secs:60, ref:"p.740-741",
        prompt:"Teach a colour belt what the real purpose of a demonstration is, one method that's prohibited, and why demonstrations go unrehearsed.",
