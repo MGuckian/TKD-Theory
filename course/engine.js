@@ -244,8 +244,12 @@ var Course = (function(){
       if(!g.explains) return {label:"Finish the Explain tasks", detail:"Open the course map to see which", go:function(){ show({name:"map"}); }};
       return {label:"Module "+m.n+" checkpoint", detail:content(m.id).checkpoint.size+" questions · aim for "+COURSE.gate.checkpoint+"%", go:function(id){ return function(){ startCheckpoint(id); }; }(m.id)};
     }
+    if(COURSE.content.capstone && capstoneUnlocked()){
+      var cbest = cs.checkpoints.capstone ? cs.checkpoints.capstone.best : null;
+      if(cbest === null || cbest < COURSE.gate.checkpoint) return {label:"Capstone mock exam", detail:COURSE.content.capstone.checkpoint.size+" questions across all 8 modules · aim for "+COURSE.gate.checkpoint+"%", go:function(){ startCheckpoint("capstone"); }};
+    }
     if(dc || dl) return {label:"Extra review", detail:dc+" questions due", go:startReview};
-    return {label:"Viva practice", detail:"Next modules are being built. Rehearse what you know.", go:function(){ show({name:"viva"}); }};
+    return {label:"Viva practice", detail:"All 8 modules complete. Rehearse what you know for the grading.", go:function(){ show({name:"viva"}); }};
   }
   function moduleOf(mid){ for(var i=0;i<COURSE.modules.length;i++){ if(COURSE.modules[i].id===mid) return COURSE.modules[i]; } return null; }
 
@@ -391,8 +395,25 @@ var Course = (function(){
       });
       html += '<button class="btn-ghost" data-checkpoint="'+m.id+'" style="margin-top:12px;"'+(unlocked?'':' disabled')+'>Module checkpoint</button></div>';
     });
-    html += '<div class="card c-mod c-dim"><div class="eyebrow">'+COURSE.capstone.weeks+' weeks</div><div class="voice c-mod-title">'+esc(COURSE.capstone.title)+'</div></div>';
+    html += renderCapstoneCard();
     return '<div class="fade-in">'+html+'</div>';
+  }
+  function capstoneUnlocked(){ return !!content("m8") && gate("m8").met; }
+  function renderCapstoneCard(){
+    var ct = COURSE.content.capstone, unlocked = capstoneUnlocked();
+    var html = '<div class="card c-mod'+(unlocked?'':' c-dim')+'">'+
+      '<div class="eyebrow">'+COURSE.capstone.weeks+' weeks</div><div class="voice c-mod-title">'+esc(COURSE.capstone.title)+'</div>';
+    if(!ct){ return html+'<div class="c-sub" style="margin-top:8px;">Being built</div></div>'; }
+    if(!unlocked){ html += '<div class="c-sub" style="margin-top:8px;">Unlocks once Module 8 is fully gated (mastery, explain tasks and checkpoint)</div></div>'; return html; }
+    html += '<div class="c-h" style="margin-top:4px;">IIC readiness checklist</div>';
+    html += ct.checklist.map(function(s){
+      var names = s.modules.map(function(mid){ var m = moduleOf(mid); return m ? "M"+m.n : mid; }).join(", ");
+      return '<div class="c-orow"><div class="c-otext">'+esc(s.section)+'</div><div class="c-sub">'+names+' &middot; '+esc(s.note)+'</div></div>';
+    }).join("");
+    var best = cs.checkpoints.capstone ? cs.checkpoints.capstone.best : null;
+    html += '<div class="c-gate" style="margin-top:10px;"><span class="'+(best!==null&&best>=COURSE.gate.checkpoint?'ok':'')+'">Mock exam '+(best===null?'not taken':best+'%')+'</span></div>';
+    html += '<button class="btn-ghost" data-checkpoint="capstone" style="margin-top:12px;">Capstone mock exam &middot; '+ct.checkpoint.size+' questions</button></div>';
+    return html;
   }
 
   function renderPlan(){
