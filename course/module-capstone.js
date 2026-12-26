@@ -1,6 +1,6 @@
 // Capstone: revision and viva rehearsal. Aggregates every module's outcomes into one pool for
 // a full mixed-review checkpoint (a "mock exam"), and maps the IIC online exam's eleven sections
-// onto the modules that cover them, for the ITF online exam, which is only open to 4th degrees and above.
+// onto the modules that cover them, for the ITF online exam, which has to be passed before the 4th Dan grading.
 COURSE.content.capstone = {
   outcomes: COURSE.modules.reduce(function(all, m){ return all.concat((COURSE.content[m.id] && COURSE.content[m.id].outcomes) || []); }, []),
   checkpoint: {size: 40},

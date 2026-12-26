@@ -30,7 +30,7 @@ Short notes only. "Enc" = Condensed Encyclopaedia (1999), printed pages. "Club" 
 |---|---|---|
 | Board for degrees up to 3rd | Enc p.728 "more than three and less than seven"; the flashcard says 3 to 7. | Enc (course copy only; flashcard app unchanged) |
 | Pass mark | Enc p.729: 60 points. BB: by sections passed. | Both, labelled |
-| ITF online instructor exam | ITF PDF: open to 4th degree and above only. | Placed after the grading |
+| ITF online instructor exam | ITF PDF (Dec 2019): open to 4th degree and above only. Out of date: Mike confirms (Dec 2026) that 3rd degrees can now sit it, and must do so before the grading. | Placed before the grading |
 
 ## Design choices to review (not source issues)
 - No locks. Every module and lesson is open. One "current module" drives the home screen, so jumping around never loses the thread.

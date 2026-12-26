@@ -422,8 +422,8 @@ var Course = (function(){
       '<p class="c-sub" style="margin-top:6px;">'+ct.checkpoint.size+' questions drawn from every module. Take it any time to find your weak spots.'+(best===null?'':' Best so far: '+best+'%.')+'</p>'+
       '<button class="btn-primary c-big-btn" data-checkpoint="capstone">Start the mock exam</button>'+
       '<button class="btn-ghost" data-go="viva" style="margin-top:10px;">Practise the viva instead</button></div>'+
-      '<details class="card c-class"><summary><b>ITF International Instructor online exam</b></summary>'+
-      '<p class="c-sub">For after your grading: the ITF only opens it to people who already hold 4th degree. It has over 100 questions, no time limit, and you can stop and resume. You keep answering until every question is right, but wrong attempts are recorded, and you only sit it once.</p>'+
+      '<details class="card c-class" open><summary><b>ITF International Instructor online exam</b></summary>'+
+      '<p class="c-sub">You need this done before your grading. It has over 100 questions, no time limit, and you can stop and resume. You keep answering until every question is right, but wrong attempts are recorded, and you only sit it once. So get your mock exam above '+COURSE.gate.checkpoint+'% first. These are its sections and where each is covered.</p>'+
       ct.checklist.map(function(s){
         var names = s.modules.map(function(mid){ return "Module "+moduleOf(mid).n; }).join(", ");
         return '<div class="c-orow"><div class="c-otext">'+esc(s.section)+'</div><div class="c-sub">'+names+'</div></div>';
