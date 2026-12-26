@@ -61,6 +61,20 @@ body{font-size:1rem;line-height:1.55;}
 .c-bar div{height:100%;background:var(--accent);transition:width .4s ease;}
 .c-mod{margin-top:12px;}
 .c-dim{opacity:0.55;}
+.c-focus{margin-top:12px;}
+.c-class summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;}
+.c-class summary::-webkit-details-marker{display:none;}
+.c-class summary::after{content:"+";font-size:1.3rem;color:var(--accent);margin-left:auto;}
+.c-class[open] summary::after{content:"\2212";}
+.c-modrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;margin-top:8px;background:var(--ink-2);border:1px solid var(--line);border-radius:14px;}
+.c-modrow.now{border-color:var(--accent-line);border-width:2px;}
+.c-modtxt{flex:1;min-width:0;}
+.c-modtxt b{font-size:1.05rem;}
+.c-modrow .c-tick,.c-lesson .c-tick{flex-shrink:0;}
+.c-lesson .c-sub{flex-shrink:0;}
+.c-planrow{width:100%;text-align:left;min-height:48px;}
+.c-restore{display:block;margin-top:10px;cursor:pointer;}
+.c-restore input{position:absolute;opacity:0;width:1px;height:1px;}
 .c-mod-title{font-size:1.25rem;margin-top:2px;}
 .c-gate{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px;}
 .c-gate span{font-size:0.8rem;padding:5px 9px;border-radius:8px;border:1px solid var(--line-strong);color:var(--dobok-faint);}

@@ -4,7 +4,9 @@
 //
 // Design for short attention and older eyes: one clear next step, 12-minute micro-lessons,
 // questions straight after each idea, whole-list recall, answers spoken aloud and recorded,
-// listen mode, large text, spaced rechecks at 7 and 28 days, and a weekly task in the dojang.
+// listen mode, large text, spaced rechecks at 7 and 28 days, and tasks for the dojang.
+// Nothing is locked. One "current module" drives the next step, so jumping about never loses
+// your place, and there is always a two-minute option for low-energy days.
 var Course = (function(){
   var cs = null;            // course state
   var cv = {name:"home"};   // current view
@@ -12,6 +14,7 @@ var Course = (function(){
   var CARD = {};            // id -> card (deck copy + course-only cards)
   var REVIEW_SIZE = 12;
   var RECHECK_DAYS = [7, 28];
+  var QUICK_SIZE = 5, TESTOUT_SIZE = 25;
   var CRITERIA = [
     {k:"acc", name:"Accuracy", help:"Facts match the book"},
     {k:"comp", name:"Completeness", help:"All the key points"},
@@ -21,28 +24,28 @@ var Course = (function(){
 
   // ---------- storage ----------
   function defaultCS(){
-    return {v:2, startDate:null, targetDate:null, lastReview:null, streak:0, lastDate:null,
+    return {v:2, startDate:null, targetDate:null, lastReview:null, streak:0, lastDate:null, focus:null, days:[], lastBackup:null,
       settings:{size:"l", theme:"dark", rate:0.85, autoKorean:true},
       cards:{}, dumps:{}, lessons:{}, tasks:{}, classLog:{}, checkpoints:{}, rechecks:{}, viva:[]};
   }
+  function parseCS(raw){
+    var base = defaultCS();
+    if(!raw) return base;
+    try{
+      var p = JSON.parse(raw);
+      Object.keys(base).forEach(function(k){ if(p[k] !== undefined) base[k] = p[k]; });
+      var d = defaultCS().settings; Object.keys(d).forEach(function(k){ if(base.settings[k] === undefined) base.settings[k] = d[k]; });
+    }catch(e){}
+    return base;
+  }
   function loadCS(cb){
-    function parse(raw){
-      var base = defaultCS();
-      if(!raw) return base;
-      try{
-        var p = JSON.parse(raw);
-        Object.keys(base).forEach(function(k){ if(p[k] !== undefined) base[k] = p[k]; });
-        var d = defaultCS().settings; Object.keys(d).forEach(function(k){ if(base.settings[k] === undefined) base.settings[k] = d[k]; });
-      }catch(e){}
-      return base;
-    }
     if(window.storage){
-      window.storage.get(COURSE.storageKey, false).then(function(res){ cb(parse(res && res.value)); }).catch(function(){ cb(defaultCS()); });
+      window.storage.get(COURSE.storageKey, false).then(function(res){ cb(parseCS(res && res.value)); }).catch(function(){ cb(defaultCS()); });
       return;
     }
     var raw = null;
     try{ raw = window.localStorage.getItem(COURSE.storageKey); }catch(e){}
-    cb(parse(raw));
+    cb(parseCS(raw));
   }
   function saveCS(){
     var s = JSON.stringify(cs);
@@ -74,7 +77,22 @@ var Course = (function(){
   function indexCards(){
     CARD = {};
     DATA.forEach(function(c){ CARD[c.id] = c; });
-    builtModules().forEach(function(m){ (content(m.id).cards||[]).forEach(function(c){ CARD[c.id] = c; }); });
+    builtModules().forEach(function(m){
+      (content(m.id).cards||[]).forEach(function(c){ CARD[c.id] = c; });
+      content(m.id).lessons.forEach(function(l, i){ l.n = m.n+"."+(i+1); l.mins = lessonMins(l); });
+    });
+  }
+  // Honest length from what is actually in the lesson, so "about 6 minutes" means it.
+  function lessonMins(l){
+    var sec = 30;
+    l.steps.forEach(function(s){
+      if(s.type === "read") sec += 15 + s.body.join(" ").split(/\s+/).length*0.45 + (s.diagram ? 20 : 0);
+      else if(s.type === "guess") sec += 25;
+      else if(s.type === "check") sec += s.cards.length*30;
+      else if(s.type === "dump"){ var L = findList(s.list); sec += 30 + (L ? L.items.length*8 : 40); }
+      else if(s.type === "say") sec += 45 + s.secs;
+    });
+    return Math.max(2, Math.round(sec/60));
   }
   // Card as shown in the course: source ref and root-based hook overrides applied.
   function courseCard(id){
@@ -110,7 +128,8 @@ var Course = (function(){
   }
   function bumpStreak(){
     var today = todayISO();
-    if(cs.lastDate === today) return;
+    if(cs.days.indexOf(today) === -1) cs.days = cs.days.concat([today]).slice(-60);
+    if(cs.lastDate === today){ saveCS(); return; }
     var wasYesterday = cs.lastDate && daysBetween(cs.lastDate, today) === 1;
     cs.streak = wasYesterday ? cs.streak+1 : 1;
     cs.lastDate = today;
@@ -134,21 +153,31 @@ var Course = (function(){
   function lessonState(lid){ if(!cs.lessons[lid]) cs.lessons[lid] = {step:0, done:false, ok:{}}; if(!cs.lessons[lid].ok) cs.lessons[lid].ok = {}; return cs.lessons[lid]; }
   function lessonDone(lid){ return !!(cs.lessons[lid] && cs.lessons[lid].done); }
   function taskKey(lid, i){ return lid+":"+i; }
-  function explainTasks(mid){
+  // ---------- moving between modules ----------
+  function secure(mid){ var c = cs.checkpoints[mid]; return !!c && c.best >= COURSE.gate.checkpoint; }
+  function doneCount(mid){ return content(mid).lessons.filter(function(l){ return lessonDone(l.id); }).length; }
+  function started(mid){ return content(mid).lessons.some(function(l){ var x = cs.lessons[l.id]; return x && (x.done || x.step > 0); }); }
+  // The one module the "next step" button follows: your choice, else one you have begun, else the next in order.
+  function focusModule(){
+    var mods = builtModules().filter(function(m){ return !secure(m.id); });
+    function pick(f){ return mods.filter(f)[0]; }
+    return pick(function(m){ return m.id === cs.focus; }) ||
+      pick(function(m){ return started(m.id) && !allLessonsDone(m.id); }) ||
+      pick(function(m){ return !allLessonsDone(m.id); }) || mods[0] || null;
+  }
+  function nextLessonIn(mid){ return content(mid).lessons.filter(function(l){ return !lessonDone(l.id); })[0] || null; }
+  function checkpointSize(mid){
+    if(mid === "capstone") return content(mid).checkpoint.size;
+    return Math.min(allLessonsDone(mid) ? content(mid).checkpoint.size : TESTOUT_SIZE, moduleCardIds(mid).length);
+  }
+  // Spoken answers put off with "can't talk now".
+  function owedSay(){
     var out = [];
-    content(mid).lessons.forEach(function(l){ l.steps.forEach(function(s, i){ if(s.type==="say" && s.kind==="Explain it") out.push(taskKey(l.id, i)); }); });
+    builtModules().forEach(function(m){ content(m.id).lessons.forEach(function(l){ l.steps.forEach(function(s, i){
+      if(s.type !== "say") return; var t = cs.tasks[taskKey(l.id, i)];
+      if(t && t.later && !t.done) out.push({lid:l.id, idx:i, mid:m.id});
+    }); }); });
     return out;
-  }
-  function explainsDone(mid){ return explainTasks(mid).every(function(k){ return cs.tasks[k] && cs.tasks[k].done; }); }
-  function gate(mid){
-    var m = moduleMastery(mid), ex = explainsDone(mid), cp = cs.checkpoints[mid] ? cs.checkpoints[mid].best : null;
-    return {mastery:m, explains:ex, checkpoint:cp, met: m >= COURSE.gate.mastery && ex && cp !== null && cp >= COURSE.gate.checkpoint};
-  }
-  function moduleUnlocked(mid){
-    var idx = -1; COURSE.modules.forEach(function(m,i){ if(m.id===mid) idx=i; });
-    if(idx <= 0) return true;
-    var prev = COURSE.modules[idx-1];
-    return !!content(prev.id) && gate(prev.id).met;
   }
   function allLessonsDone(mid){ return content(mid).lessons.every(function(l){ return lessonDone(l.id); }); }
   function moduleFinishedDate(mid){
@@ -170,6 +199,8 @@ var Course = (function(){
         });
       });
     });
+    // Cards met any other way (checkpoint, test-out, quick five) also come back in review.
+    Object.keys(cs.cards).forEach(function(id){ if(!seenC[id] && CARD[id]){ seenC[id]=1; cards.push(id); } });
     return {cards:cards, lists:lists};
   }
   function dueCards(){ var t = todayISO(); return introduced().cards.filter(function(id){ return getProg(id).due <= t; }); }
@@ -183,85 +214,49 @@ var Course = (function(){
     return out;
   }
 
-  // ---------- weekly plan ----------
-  function weeks(){
-    var out = [], w = 1;
-    COURSE.modules.forEach(function(m){
-      var ct = content(m.id);
-      for(var i=0;i<m.weeks;i++){
-        var lessons = ct && ct.lessons ? ct.lessons.filter(function(l){ return l.week === i+1; }) : [];
-        var task = ct && ct.classTasks ? ct.classTasks.filter(function(t){ return t.week === i+1; })[0] : null;
-        out.push({week:w++, module:m, weekInModule:i+1, lessons:lessons, task:task});
-      }
-    });
-    for(var c=0;c<COURSE.capstone.weeks;c++) out.push({week:w++, capstone:true, weekInModule:c+1, lessons:[]});
-    return out;
-  }
-  // Plan weeks are squeezed or stretched so the whole plan lands on the target date.
-  function targetDate(){ return cs.targetDate || COURSE.defaultTarget || null; }
-  function pace(){
-    var t = targetDate();
-    if(!cs.startDate || !t) return 1;
-    var cal = daysBetween(cs.startDate, t)/7;
-    return cal > 1 ? Math.max(1, weeks().length/cal) : 1;
+  // ---------- finish date ----------
+  // Always counts forward from today, so a missed week changes the number and never shows as "behind".
+  function targetDate(){ return cs.targetDate || COURSE.defaultTarget; }
+  function lessonsLeft(){
+    return builtModules().reduce(function(n, m){ return n + (secure(m.id) ? 0 : content(m.id).lessons.length - doneCount(m.id)); }, 0);
   }
   function lessonsPerWeek(){
-    var n = 0; weeks().forEach(function(w){ n += w.lessons.length; });
-    return Math.round(n/Math.max(1, weeks().length/pace())*10)/10;
+    var days = daysBetween(todayISO(), targetDate());
+    return days > 0 ? Math.ceil(lessonsLeft()/Math.max(1, days/7)) : null;
   }
-  function currentWeek(){
-    var n = Math.floor(daysBetween(cs.startDate, todayISO())/7*pace())+1;
-    return Math.max(1, Math.min(n, weeks().length));
+  function daysThisWeek(){ var t = todayISO(); return cs.days.filter(function(d){ var n = daysBetween(d, t); return n >= 0 && n < 7; }).length; }
+  function classKey(mid, wk){ return mid+":w"+wk; }
+  function classTask(){
+    var m = focusModule(); if(!m) return null;
+    var t = (content(m.id).classTasks||[]).filter(function(t){ return !(cs.classLog[classKey(m.id, t.week)]||{}).done; })[0];
+    return t ? {mid:m.id, task:t} : null;
   }
-  function paceNote(){
-    var cw = currentWeek(), due = 0, done = 0, thisWeek = 0;
-    weeks().forEach(function(w){ w.lessons.forEach(function(l){
-      if(w.week < cw) due++;
-      if(w.week === cw && !lessonDone(l.id)) thisWeek++;
-      if(lessonDone(l.id)) done++;
-    }); });
-    if(done < due) return (due-done)+" lesson"+(due-done===1?"":"s")+" behind plan";
-    return thisWeek ? "On track · "+thisWeek+" short lesson"+(thisWeek===1?"":"s")+" left this week" : "On track";
-  }
-  function classKey(w){ return w.module.id+":w"+w.weekInModule; }
 
   // ---------- next step ----------
-  function nextLesson(){
-    var mods = builtModules();
-    for(var i=0;i<mods.length;i++){
-      var m = mods[i]; if(!moduleUnlocked(m.id)) return null;
-      var ls = content(m.id).lessons;
-      for(var j=0;j<ls.length;j++){ if(!lessonDone(ls[j].id)) return {module:m, lesson:ls[j]}; }
-    }
-    return null;
-  }
   function nextStep(){
     var dc = dueCards().length, dl = dueLists().length;
     if((dc || dl) && cs.lastReview !== todayISO()){
       var n = Math.min(dc, REVIEW_SIZE);
-      return {label:"Today's review", detail:n+" question"+(n===1?"":"s")+(dl?" + one list from memory":"")+" · about "+Math.max(3, Math.round(n*0.5+(dl?2:0)))+" min", go:startReview};
+      return {label:"Today's review", detail:n+" question"+(n===1?"":"s")+(dl?" + one list from memory":"")+" · about "+Math.max(1, Math.round(n*0.5+(dl?2:0)))+" min", go:startReview};
     }
     var rc = dueRecheck();
     if(rc) return {label:"Module "+moduleOf(rc.mid).n+" recheck", detail:rc.days+"-day check that it has stuck · about 6 min", go:function(){ startRecheck(rc); }};
-    var nl = nextLesson();
-    if(nl){
-      var ls = cs.lessons[nl.lesson.id], at = ls ? ls.step : 0;
-      return {label:"Lesson "+nl.lesson.n+": "+nl.lesson.title, detail:(at>0 ? "Carry on from step "+(at+1)+" of "+(nl.lesson.steps.length+1) : "About "+nl.lesson.mins+" minutes"), go:function(){ openLesson(nl.lesson.id); }};
+    var m = focusModule();
+    if(m){
+      var l = nextLessonIn(m.id);
+      if(l){
+        var ls = cs.lessons[l.id], at = ls ? ls.step : 0;
+        return {label:l.title, detail:"Lesson "+l.n+" · "+(at>0 ? "carry on from step "+(at+1)+" of "+(l.steps.length+1) : "about "+l.mins+" min"), go:function(){ openLesson(l.id); }};
+      }
+      var owed = owedSay().filter(function(o){ return o.mid === m.id; });
+      if(owed.length) return {label:"Say it out loud", detail:owed.length+" spoken answer"+(owed.length===1?"":"s")+" you put off in Module "+m.n+" · about 2 min each", go:function(){ show({name:"owed", lid:owed[0].lid, idx:owed[0].idx}); }};
+      var cp = cs.checkpoints[m.id];
+      if(cp && cp.date === todayISO()) return {label:"Firm up Module "+m.n, detail:"Your weakest questions first · about 6 min. Try the checkpoint again tomorrow.", go:function(){ startWeakest(m.id); }};
+      return {label:"Module "+m.n+" checkpoint", detail:checkpointSize(m.id)+" questions · aim for "+COURSE.gate.checkpoint+"%", go:function(){ startCheckpoint(m.id); }};
     }
-    var mods = builtModules();
-    for(var i=0;i<mods.length;i++){
-      var m = mods[i], g = gate(m.id);
-      if(!moduleUnlocked(m.id) || g.met) continue;
-      if(g.mastery < COURSE.gate.mastery) return {label:"Firm up Module "+m.n, detail:"Mastery "+g.mastery+"% of "+COURSE.gate.mastery+"% · a card counts once it's right on two separate days", go:function(id){ return function(){ startWeakest(id); }; }(m.id)};
-      if(!g.explains) return {label:"Finish the Explain tasks", detail:"Open the course map to see which", go:function(){ show({name:"map"}); }};
-      return {label:"Module "+m.n+" checkpoint", detail:content(m.id).checkpoint.size+" questions · aim for "+COURSE.gate.checkpoint+"%", go:function(id){ return function(){ startCheckpoint(id); }; }(m.id)};
-    }
-    if(COURSE.content.capstone && capstoneUnlocked()){
-      var cbest = cs.checkpoints.capstone ? cs.checkpoints.capstone.best : null;
-      if(cbest === null || cbest < COURSE.gate.checkpoint) return {label:"Capstone mock exam", detail:COURSE.content.capstone.checkpoint.size+" questions across all 8 modules · aim for "+COURSE.gate.checkpoint+"%", go:function(){ startCheckpoint("capstone"); }};
-    }
-    if(dc || dl) return {label:"Extra review", detail:dc+" questions due", go:startReview};
-    return {label:"Viva practice", detail:"All 8 modules complete. Rehearse what you know for the grading.", go:function(){ show({name:"viva"}); }};
+    var cb = cs.checkpoints.capstone ? cs.checkpoints.capstone.best : null;
+    if(cb === null || cb < COURSE.gate.checkpoint) return {label:"Mock exam", detail:checkpointSize("capstone")+" questions across the whole course · aim for "+COURSE.gate.checkpoint+"%", go:function(){ startCheckpoint("capstone"); }};
+    return {label:"Viva practice", detail:"Every module secure. Rehearse out loud for the grading.", go:function(){ show({name:"viva"}); }};
   }
   function moduleOf(mid){ for(var i=0;i<COURSE.modules.length;i++){ if(COURSE.modules[i].id===mid) return COURSE.modules[i]; } return null; }
 
@@ -341,37 +336,30 @@ var Course = (function(){
 
   // ---------- home ----------
   function renderHome(){
-    var ns = nextStep(), cw = currentWeek(), total = weeks().length, wk = weeks()[cw-1];
-    var streak = cs.streak > 0 && cs.lastDate && daysBetween(cs.lastDate, todayISO()) <= 1 ? cs.streak : 0;
+    var ns = nextStep(), f = focusModule(), d = daysThisWeek(), ct = classTask();
     var html = topNav("4th Dan theory course","none")+
-      '<div class="c-week">Week '+cw+' of '+total+' · '+esc(paceNote())+(streak ? ' · '+streak+' day streak' : '')+'</div>'+
       '<div class="card c-next"><div class="eyebrow c-acc">Your next step</div>'+
         '<div class="voice c-next-title">'+esc(ns.label)+'</div>'+
         '<div class="c-sub">'+esc(ns.detail)+'</div>'+
-        '<button id="c-next-go" class="btn-primary c-big-btn">Start</button></div>';
-    if(wk && wk.task){
-      var log = cs.classLog[classKey(wk)];
-      html += '<div class="card c-class"><div class="eyebrow c-acc">This week in the dojang</div><p>'+esc(wk.task.task)+'</p>'+
-        (log && log.done ? '<div class="c-sub">Done · '+esc(log.rating)+(log.note?' · '+esc(log.note):'')+'</div>'
-          : '<div class="c-sub" style="margin-top:6px;">How did it go?</div><div class="c-row">'+
-            ['Went well','OK','Hard'].map(function(r){ return '<button class="chip c-classrate" data-rate="'+r+'">'+r+'</button>'; }).join("")+'</div>')+
-        '</div>';
+        '<button id="c-next-go" class="btn-primary c-big-btn">Start</button>'+
+        '<button id="c-quick-go" class="btn-ghost" style="margin-top:10px;">Short on energy? Quick five · 2 min</button></div>';
+    if(f){
+      var n = content(f.id).lessons.length, k = doneCount(f.id);
+      html += '<div class="card c-focus"><div class="eyebrow">You are on Module '+f.n+'</div><div class="voice c-mod-title">'+esc(f.title)+'</div>'+
+        bar(Math.round(k/n*100))+'<div class="c-sub">'+k+' of '+n+' lessons'+(d ? ' · studied '+d+' of the last 7 days' : '')+'</div>'+
+        '<button class="btn-ghost" data-go="map" style="margin-top:12px;">Switch module</button></div>';
     }
     html += '<div class="c-grid">'+
-      '<button class="c-tile" data-go="map"><b>Course map</b><span>All lessons</span></button>'+
-      '<button class="c-tile" data-go="plan"><b>Weekly plan</b><span>6 short lessons a week</span></button>'+
       '<button class="c-tile" id="c-listen-recap"><b>&#128266; Listen</b><span>Recap of what you\'ve learned</span></button>'+
       '<button class="c-tile" data-go="viva"><b>Viva practice</b><span>Answer out loud</span></button>'+
-      '<a class="c-tile" href="print.html" target="_blank" rel="noopener"><b>&#128424; Printables</b><span>Sheets for the fridge and dojang bag</span></a>'+
+      '<button class="c-tile" data-go="plan"><b>Finish date</b><span>'+(lessonsLeft() ? lessonsLeft()+' lessons to go' : 'All lessons done')+'</span></button>'+
       '<button class="c-tile" data-go="outcomes"><b>My progress</b><span>By learning outcome</span></button>'+
     '</div>';
-    builtModules().forEach(function(m){
-      html += '<div class="c-h">Module '+m.n+': '+esc(m.title)+'</div>';
-      content(m.id).outcomes.forEach(function(o){
-        var p = masteryOf(o.cards);
-        html += '<div class="c-orow"><div class="c-otext">'+esc(o.text)+'</div><div class="c-omini">'+bar(p)+'<span>'+p+'%</span></div></div>';
-      });
-    });
+    if(ct){
+      html += '<details class="card c-class"><summary><b>Try this in class</b></summary><p>'+esc(ct.task.task)+'</p>'+
+        '<div class="c-sub" style="margin-top:6px;">Done it? How did it go?</div><div class="c-row">'+
+        ['Went well','OK','Hard'].map(function(r){ return '<button class="chip c-classrate" data-rate="'+r+'">'+r+'</button>'; }).join("")+'</div></details>';
+    }
     return '<div class="fade-in">'+html+'</div>';
   }
 
@@ -384,82 +372,93 @@ var Course = (function(){
     return out.slice(0, 6).map(function(x){ return x.t; });
   }
 
-  // ---------- map, plan, outcomes, settings ----------
+  // ---------- modules, plan, outcomes, settings ----------
+  function moduleStatus(m){
+    var n = content(m.id).lessons.length, k = doneCount(m.id);
+    if(secure(m.id)) return "Secure · checkpoint "+cs.checkpoints[m.id].best+"%";
+    if(k === n) return "Lessons done · checkpoint to pass";
+    return started(m.id) ? k+" of "+n+" lessons" : n+" lessons · not started";
+  }
   function renderMap(){
-    var html = topNav("Course map");
-    COURSE.modules.forEach(function(m){
-      var ct = content(m.id), built = ct && ct.lessons, unlocked = moduleUnlocked(m.id);
-      html += '<div class="card c-mod'+(built?'':' c-dim')+'">'+
-        '<div class="eyebrow">Module '+m.n+' · '+m.weeks+' weeks</div>'+
-        '<div class="voice c-mod-title">'+esc(m.title)+'</div><div class="c-sub">'+esc(m.blurb)+'</div>';
-      if(!built){ html += '<div class="c-sub" style="margin-top:8px;">Being built</div></div>'; return; }
-      var g = gate(m.id);
-      html += '<div class="c-gate">'+
-        '<span class="'+(g.mastery>=COURSE.gate.mastery?'ok':'')+'">Mastery '+g.mastery+'%</span>'+
-        '<span class="'+(g.explains?'ok':'')+'">Explain tasks '+(g.explains?'done':'to do')+'</span>'+
-        '<span class="'+(g.checkpoint!==null&&g.checkpoint>=COURSE.gate.checkpoint?'ok':'')+'">Checkpoint '+(g.checkpoint===null?'not taken':g.checkpoint+'%')+'</span></div>';
-      var lastWeek = 0;
-      ct.lessons.forEach(function(l){
-        if(l.week !== lastWeek){ lastWeek = l.week; html += '<div class="c-wkh">Week '+l.week+'</div>'; }
-        var done = lessonDone(l.id);
-        html += '<button class="c-lesson'+(unlocked?'':' c-dim')+'" data-lesson="'+l.id+'"'+(unlocked?'':' disabled')+'>'+
-          '<span class="c-tick'+(done?' on':'')+'">'+(done?'&#10003;':l.n)+'</span><span class="c-ltitle">'+esc(l.title)+'</span></button>';
-      });
-      html += '<button class="btn-ghost" data-checkpoint="'+m.id+'" style="margin-top:12px;"'+(unlocked?'':' disabled')+'>Module checkpoint</button></div>';
+    var f = focusModule();
+    var html = topNav("Modules")+'<p class="c-sub" style="margin:4px 0 8px;">All open. Go to any module, in any order. Your place is kept in each one.</p>';
+    builtModules().forEach(function(m){
+      var isF = f && f.id === m.id, n = content(m.id).lessons.length;
+      html += '<button class="c-modrow'+(isF?' now':'')+'" data-module="'+m.id+'"><span class="c-tick'+(secure(m.id)?' on':'')+'">'+(secure(m.id)?'&#10003;':m.n)+'</span>'+
+        '<span class="c-modtxt"><b>'+esc(m.title)+'</b><span class="c-sub">'+(isF?'<span class="c-acc">Current</span> · ':'')+moduleStatus(m)+'</span>'+
+        bar(Math.round(doneCount(m.id)/n*100))+'</span></button>';
     });
-    html += renderCapstoneCard();
+    var best = cs.checkpoints.capstone ? cs.checkpoints.capstone.best : null;
+    html += '<button class="c-modrow" data-go="capstone"><span class="c-tick'+(best!==null&&best>=COURSE.gate.checkpoint?' on':'')+'">&#9733;</span><span class="c-modtxt"><b>'+esc(COURSE.capstone.title)+'</b>'+
+      '<span class="c-sub">'+(best===null?'Not taken yet':'Best '+best+'%')+'</span></span></button>';
     return '<div class="fade-in">'+html+'</div>';
   }
-  function capstoneUnlocked(){ return !!content("m8") && gate("m8").met; }
-  function renderCapstoneCard(){
-    var ct = COURSE.content.capstone, unlocked = capstoneUnlocked();
-    var html = '<div class="card c-mod'+(unlocked?'':' c-dim')+'">'+
-      '<div class="eyebrow">'+COURSE.capstone.weeks+' weeks</div><div class="voice c-mod-title">'+esc(COURSE.capstone.title)+'</div>';
-    if(!ct){ return html+'<div class="c-sub" style="margin-top:8px;">Being built</div></div>'; }
-    if(!unlocked){ html += '<div class="c-sub" style="margin-top:8px;">Unlocks once Module 8 is fully gated (mastery, explain tasks and checkpoint)</div></div>'; return html; }
-    html += '<div class="c-sub" style="margin-top:8px;">Sit the ITF International Instructor online exam only after your mock exam is above '+COURSE.gate.checkpoint+'%. It is over 100 questions, needs 100% to pass, and allows one attempt at the whole test. Finish it well before your grading.</div>';
-    html += '<div class="c-h" style="margin-top:8px;">IIC readiness checklist</div>';
-    html += ct.checklist.map(function(s){
-      var names = s.modules.map(function(mid){ var m = moduleOf(mid); return m ? "M"+m.n : mid; }).join(", ");
-      return '<div class="c-orow"><div class="c-otext">'+esc(s.section)+'</div><div class="c-sub">'+names+' &middot; '+esc(s.note)+'</div></div>';
-    }).join("");
-    var best = cs.checkpoints.capstone ? cs.checkpoints.capstone.best : null;
-    html += '<div class="c-gate" style="margin-top:10px;"><span class="'+(best!==null&&best>=COURSE.gate.checkpoint?'ok':'')+'">Mock exam '+(best===null?'not taken':best+'%')+'</span></div>';
-    html += '<button class="btn-ghost" data-checkpoint="capstone" style="margin-top:12px;">Capstone mock exam &middot; '+ct.checkpoint.size+' questions</button></div>';
-    return html;
+
+  function renderModule(){
+    var m = moduleOf(cv.mid), ct = content(m.id), f = focusModule(), isF = f && f.id === m.id, all = allLessonsDone(m.id);
+    var nl = nextLessonIn(m.id), owed = owedSay().filter(function(o){ return o.mid === m.id; });
+    var html = topNav("Module "+m.n, "map")+'<div class="card c-mod"><div class="voice c-mod-title">'+esc(m.title)+'</div><div class="c-sub">'+esc(m.blurb)+'</div>'+
+      '<div class="c-sub" style="margin-top:8px;">'+moduleStatus(m)+' · mastery '+moduleMastery(m.id)+'%</div>';
+    if(nl) html += '<button class="btn-primary c-big-btn" data-lesson="'+nl.id+'">'+(started(m.id)?'Carry on':'Start')+': '+esc(nl.title)+'</button>';
+    if(isF) html += '<p class="c-sub c-acc" style="margin-top:12px;">This is your current module. The home screen follows it.</p>';
+    else if(!secure(m.id)) html += '<button class="btn-ghost" id="c-focus" style="margin-top:10px;">Make this my current module</button>';
+    html += '<button class="btn-ghost" id="c-listen-mod" style="margin-top:10px;">&#128266; Listen to this module</button>'+
+      '<button class="btn-ghost" data-checkpoint="'+m.id+'" style="margin-top:10px;">'+(all ? 'Checkpoint' : 'Know this already? Test out')+' · '+checkpointSize(m.id)+' questions</button>';
+    if(!all && !secure(m.id)) html += '<p class="c-sub" style="margin-top:8px;">Score '+COURSE.gate.checkpoint+'% and you can skip these lessons. Anything you miss goes into your review.</p>';
+    if(owed.length) html += '<button class="btn-ghost" id="c-owed" data-lid="'+owed[0].lid+'" data-idx="'+owed[0].idx+'" style="margin-top:10px;">'+owed.length+' to say out loud</button>';
+    html += '</div><div class="c-h">Lessons, in any order</div>';
+    ct.lessons.forEach(function(l){
+      var done = lessonDone(l.id);
+      html += '<button class="c-lesson" data-lesson="'+l.id+'"><span class="c-tick'+(done?' on':'')+'">'+(done?'&#10003;':l.n)+'</span>'+
+        '<span class="c-ltitle">'+esc(l.title)+'</span><span class="c-sub">'+l.mins+' min</span></button>';
+    });
+    return '<div class="fade-in">'+html+'</div>';
+  }
+
+  function renderCapstone(){
+    var ct = COURSE.content.capstone, best = cs.checkpoints.capstone ? cs.checkpoints.capstone.best : null;
+    return '<div class="fade-in">'+topNav("Mock exam", "map")+
+      '<div class="card c-mod"><div class="voice c-mod-title">'+esc(COURSE.capstone.title)+'</div>'+
+      '<p class="c-sub" style="margin-top:6px;">'+ct.checkpoint.size+' questions drawn from every module. Take it any time to find your weak spots.'+(best===null?'':' Best so far: '+best+'%.')+'</p>'+
+      '<button class="btn-primary c-big-btn" data-checkpoint="capstone">Start the mock exam</button>'+
+      '<button class="btn-ghost" data-go="viva" style="margin-top:10px;">Practise the viva instead</button></div>'+
+      '<details class="card c-class"><summary><b>ITF International Instructor online exam</b></summary>'+
+      '<p class="c-sub">For after your grading: the ITF only opens it to people who already hold 4th degree. It has over 100 questions, no time limit, and you can stop and resume. You keep answering until every question is right, but wrong attempts are recorded, and you only sit it once.</p>'+
+      ct.checklist.map(function(s){
+        var names = s.modules.map(function(mid){ return "Module "+moduleOf(mid).n; }).join(", ");
+        return '<div class="c-orow"><div class="c-otext">'+esc(s.section)+'</div><div class="c-sub">'+names+'</div></div>';
+      }).join("")+'</details></div>';
   }
 
   function renderPlan(){
-    var cw = currentWeek(), rows = "";
-    weeks().forEach(function(w){
-      var start = addDays(cs.startDate, Math.round((w.week-1)*7/pace()));
-      var title = w.capstone ? "Capstone · revision and viva" : "Module "+w.module.n+": "+w.module.title;
-      var items = w.lessons.length
-        ? w.lessons.map(function(l){ return '<div class="c-pl'+(lessonDone(l.id)?' ok':'')+'">'+(lessonDone(l.id)?'&#10003; ':'&#9675; ')+l.n+' '+esc(l.title)+'</div>'; }).join("")
-        : '<div class="c-pl c-dim">'+(w.capstone ? "Viva rehearsals and mixed review" : "Lessons not built yet")+'</div>';
-      if(w.task) items += '<div class="c-pl c-acc">&#9733; In the dojang: '+esc(w.task.task)+'</div>';
-      rows += '<div class="c-wk'+(w.week===cw?' now':'')+'"><div class="c-wk-h"><b>Week '+w.week+'</b><span>'+fmtDate(start)+'</span></div>'+
-        '<div class="c-sub">'+esc(title)+'</div>'+items+'</div>';
-    });
-    return '<div class="fade-in">'+topNav("Weekly plan")+
-      '<p class="c-sub" style="margin:6px 0 12px;">Most days: one 12-minute lesson plus a few minutes of review. Once a week: one task in your own class.</p>'+
-      '<label class="c-sub" for="c-start">Course start date</label>'+
-      '<input type="date" id="c-start" class="c-date" value="'+cs.startDate+'">'+
-      '<label class="c-sub" for="c-target" style="display:block;margin-top:10px;">Finish the whole plan by</label>'+
-      '<input type="date" id="c-target" class="c-date" value="'+(targetDate()||"")+'">'+
-      '<p class="c-sub" style="margin:6px 0 12px;">'+(targetDate() ? 'That is about '+lessonsPerWeek()+' lessons a week. Leave a few weeks before your grading for rehearsal.' : '')+'</p>'+rows+'</div>';
+    var left = lessonsLeft(), pw = lessonsPerWeek(), f = focusModule();
+    var msg = !left ? 'All lessons done. Use the time for reviews, the mock exam and viva practice.'
+      : pw === null ? 'That date has passed. Pick a new one and the number below resets.'
+      : 'About <b class="c-acc">'+pw+' lessons a week</b> from today.';
+    var mods = builtModules().filter(function(m){ return !secure(m.id); });
+    if(f) mods = [f].concat(mods.filter(function(m){ return m.id !== f.id; }));
+    return '<div class="fade-in">'+topNav("Finish date")+
+      '<div class="card c-mod"><label class="c-sub" for="c-target">Finish the lessons by</label>'+
+      '<input type="date" id="c-target" class="c-date" value="'+targetDate()+'">'+
+      '<p class="c-read-p">'+msg+'</p>'+
+      '<p class="c-sub" style="margin-top:8px;">Worked out from what is left, starting today. If you miss a week the number moves a little and that is all. Testing out of a module you know brings it down fastest.</p></div>'+
+      '<div class="c-h">Still to do'+(left ? ' · '+left+' lessons' : '')+'</div>'+
+      mods.map(function(m){
+        var ls = content(m.id).lessons.filter(function(l){ return !lessonDone(l.id); }), t = ls.reduce(function(a, l){ return a+l.mins; }, 0);
+        return '<button class="c-orow c-planrow" data-module="'+m.id+'"><span class="c-otext">'+m.n+'. '+esc(m.title)+'</span><span class="c-sub">'+(ls.length ? ls.length+' left · '+(t<60 ? t+' min' : (Math.round(t/30)/2)+' h') : 'checkpoint')+'</span></button>';
+      }).join("")+'</div>';
   }
 
   function renderOutcomes(){
     var html = topNav("My progress");
     builtModules().forEach(function(m){
       var ct = content(m.id);
-      html += '<div class="c-h">Module '+m.n+': '+esc(m.title)+'</div>';
+      html += '<details class="card c-class"'+(focusModule() && focusModule().id===m.id ? ' open' : '')+'><summary><b>'+m.n+'. '+esc(m.title)+'</b> <span class="c-sub">Mastery '+moduleMastery(m.id)+'%</span></summary>';
       ct.outcomes.forEach(function(o){
         var ids = o.cards.filter(function(id){ return CARD[id]; });
-        var p = masteryOf(ids), secure = ids.filter(function(id){ return cardMastery(id)===1; }).length;
+        var p = masteryOf(ids), firm = ids.filter(function(id){ return cardMastery(id)===1; }).length;
         html += '<div class="card c-oc"><div class="c-otext">'+esc(o.text)+'</div>'+bar(p)+
-          '<div class="c-sub">'+p+'% · '+secure+' of '+ids.length+' facts secure</div></div>';
+          '<div class="c-sub">'+p+'% · '+firm+' of '+ids.length+' facts secure</div></div>';
       });
       var lists = Object.keys(ct.lists||{});
       html += '<div class="c-h">Lists from memory</div>';
@@ -467,8 +466,9 @@ var Course = (function(){
         var d = cs.dumps[id], L = ct.lists[id];
         html += '<div class="c-orow"><div class="c-otext">'+esc(L.title)+'</div><div class="c-sub">'+(d ? 'best '+d.best+'/'+L.items.length : 'not yet')+'</div></div>';
       });
-      var log = (ct.classTasks||[]).map(function(t){ var l = cs.classLog[m.id+":w"+t.week]; return '<div class="c-orow"><div class="c-otext">Week '+t.week+': '+esc(t.task)+'</div><div class="c-sub">'+(l&&l.done?esc(l.rating):'to do')+'</div></div>'; }).join("");
+      var log = (ct.classTasks||[]).map(function(t){ var l = cs.classLog[m.id+":w"+t.week]; return '<div class="c-orow"><div class="c-otext">'+esc(t.task)+'</div><div class="c-sub">'+(l&&l.done?esc(l.rating):'to do')+'</div></div>'; }).join("");
       if(log) html += '<div class="c-h">In the dojang</div>'+log;
+      html += '</details>';
     });
     return '<div class="fade-in">'+html+'</div>';
   }
@@ -480,17 +480,25 @@ var Course = (function(){
       '<div class="card"><div class="c-setrow"><b>Text size</b><div class="c-row">'+opt("size","l","Large")+opt("size","xl","Extra large")+'</div></div>'+
       '<div class="c-setrow"><b>Colours</b><div class="c-row">'+opt("theme","dark","Dark")+opt("theme","paper","Paper (light)")+'</div></div>'+
       '<div class="c-setrow"><b>Reading voice</b><div class="c-row">'+opt("rate",0.85,"Slower")+opt("rate",1,"Normal")+'</div></div>'+
-      '<div class="c-setrow"><b>Say Korean terms aloud after answering</b><div class="c-row">'+opt("autoKorean",true,"On")+opt("autoKorean",false,"Off")+'</div></div></div></div>';
+      '<div class="c-setrow"><b>Say Korean terms aloud after answering</b><div class="c-row">'+opt("autoKorean",true,"On")+opt("autoKorean",false,"Off")+'</div></div></div>'+
+      '<div class="card c-class"><b>Back up your progress</b><p class="c-sub">Progress is saved only in this browser, on this device. Save a copy now and then, or use one to move between phone and computer.</p>'+
+      '<button class="btn-ghost" id="c-backup" style="margin-top:12px;">Save a backup</button>'+
+      '<label class="btn-ghost c-restore">Restore a backup<input type="file" id="c-restore" accept=".json,application/json"></label>'+
+      '<p class="c-sub" style="margin-top:8px;" id="c-backup-msg">'+(cs.lastBackup ? 'Last backup '+fmtDate(cs.lastBackup)+'.' : 'No backup yet.')+'</p></div></div>';
   }
 
   // ---------- lesson player ----------
-  function openLesson(lid){ lessonState(lid); saveCS(); quiz = null; show({name:"lesson", lid:lid}); }
+  function openLesson(lid){
+    var ls = lessonState(lid), f = findLesson(lid);
+    if(ls.done && ls.step >= f.lesson.steps.length) ls.step = 0;   // reopening a finished lesson starts it again
+    if(!cs.focus) cs.focus = f.module.id;
+    saveCS(); quiz = null; show({name:"lesson", lid:lid}); }
 
   function renderLesson(){
     var f = findLesson(cv.lid), l = f.lesson, ls = lessonState(l.id);
     var idx = ls.step, n = l.steps.length+1;
     var dots = ""; for(var i=0;i<n;i++) dots += '<span class="c-dot'+(i<idx?' done':(i===idx?' now':''))+'"></span>';
-    var head = '<div class="c-top"><button class="c-link" data-go="home">&larr; Home</button><div class="c-dots">'+dots+'</div><span class="c-sub">'+(idx+1)+'/'+n+'</span></div>'+
+    var head = '<div class="c-top"><button class="c-link" id="c-leave">&larr; Leave</button><div class="c-dots">'+dots+'</div><span class="c-sub">'+(idx+1)+'/'+n+'</span></div>'+
       '<div class="eyebrow" style="margin-top:14px;">Lesson '+l.n+' · '+esc(l.title)+'</div>';
     if(idx >= l.steps.length) return '<div class="fade-in">'+head+renderLessonDone(l, f.module)+'</div>';
     var s = l.steps[idx], body = "", ok = s.type === "read" || !!ls.ok[idx];
@@ -500,9 +508,10 @@ var Course = (function(){
     else if(s.type === "dump") body = renderDump(s.list, "lesson");
     else if(s.type === "say") body = renderSay(l, s, idx);
     ok = s.type === "read" || !!ls.ok[idx];
-    var label = ok ? "Next" : ({guess:"Pick an answer to go on", check:"Answer the questions to go on", dump:"Check your list to go on", say:"Mark it complete to go on"})[s.type];
+    var label = ok ? "Next" : ({guess:"Pick an answer to go on", check:"Answer the questions to go on", dump:"Check your list to go on", say:"Say it, or put it off, to go on"})[s.type];
     var nav = '<div class="c-nav">'+(idx>0 ? '<button class="btn-ghost c-back" id="c-prev">Back</button>' : '')+
-      '<button class="btn-primary" id="c-nextstep"'+(ok?'':' disabled')+'>'+label+'</button></div>';
+      '<button class="btn-primary" id="c-nextstep"'+(ok?'':' disabled')+'>'+label+'</button></div>'+
+      (s.type === "say" && !ok ? '<button class="btn-ghost" id="c-saylater" style="margin-top:10px;">Can\'t talk now: do it later</button>' : '');
     return '<div class="fade-in">'+head+body+nav+'</div>';
   }
 
@@ -584,12 +593,13 @@ var Course = (function(){
   function renderLessonDone(l, m){
     var ct = content(m.id), outs = ct.outcomes.filter(function(o){ return l.outcomes.indexOf(o.id)!==-1; });
     return '<div class="card" style="margin-top:12px;"><div class="eyebrow c-acc">Lesson done</div>'+
-      '<div class="voice c-title" style="margin-top:6px;">Three things to remember</div>'+
+      '<div class="voice c-title" style="margin-top:6px;">Worth remembering</div>'+
       '<ul class="c-sum">'+l.summary.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join("")+'</ul>'+
       ("speechSynthesis" in window ? '<button class="c-link" id="c-listen" data-label="Hear the summary">'+listenLabel("Hear the summary")+'</button>' : '')+
       outs.map(function(o){ var p = masteryOf(o.cards); return '<div style="margin-top:14px;"><div class="c-otext">'+esc(o.text)+'</div>'+bar(p)+'<div class="c-sub">'+p+'%</div></div>'; }).join("")+
-      '<p class="c-sub" style="margin-top:12px;">These come back in your daily review, just before you would forget them.</p>'+
-      '<button class="btn-primary c-big-btn" data-go="home">Back to home</button></div>';
+      '<p class="c-sub" style="margin-top:12px;">'+doneCount(m.id)+' of '+ct.lessons.length+' lessons done in this module. These come back in your daily review, just before you would forget them.</p>'+
+      '<button class="btn-primary c-big-btn" data-go="home">Stop here. That counts.</button>'+
+      (nextLessonIn(m.id) ? '<button class="btn-ghost" data-lesson="'+nextLessonIn(m.id).id+'" style="margin-top:10px;">Keep going: '+esc(nextLessonIn(m.id).title)+' · '+nextLessonIn(m.id).mins+' min</button>' : '')+'</div>';
   }
 
   // ---------- question runs ----------
@@ -613,8 +623,16 @@ var Course = (function(){
     if(!quiz.queue.length){ show({name:"home"}); return; }
     show({name:"quiz"});
   }
+  // Two-minute option: what is due, then what is shakiest, then something new from the current module.
+  function startQuick(){
+    var due = shuffle(dueCards()), known = introduced().cards.slice().sort(function(a,b){ return getProg(a).box - getProg(b).box; });
+    var f = focusModule(), fresh = f ? shuffle(moduleCardIds(f.id)) : shuffle(Object.keys(CARD));
+    var ids = []; due.concat(known.slice(0, 15).length >= QUICK_SIZE ? shuffle(known.slice(0, 15)) : known, fresh).forEach(function(id){ if(ids.length < QUICK_SIZE && ids.indexOf(id) === -1) ids.push(id); });
+    quiz = newQuiz("quick", ids, {});
+    show({name:"quiz"});
+  }
   function startCheckpoint(mid){
-    quiz = newQuiz("checkpoint", shuffle(moduleCardIds(mid)).slice(0, content(mid).checkpoint.size), {mid:mid});
+    quiz = newQuiz("checkpoint", shuffle(moduleCardIds(mid)).slice(0, checkpointSize(mid)), {mid:mid});
     show({name:"quiz"});
   }
   function startRecheck(rc){
@@ -662,7 +680,7 @@ var Course = (function(){
       : (card.mcOnly ? '' : '<button class="btn-primary" id="c-q-check" style="margin-top:16px;">Check</button>');
     return head+'<div class="card" style="margin-top:10px;"><div class="voice c-q">'+card.q+'</div>'+body+after+'</div>'+(q.kind==="check" && q.answered ? '' : '')+action;
   }
-  function runName(q){ return ({check:"Quick check", review:"Review", checkpoint:"Checkpoint", recheck:"Recheck"})[q.kind]; }
+  function runName(q){ return ({check:"Quick check", review:"Review", quick:"Quick five", checkpoint:"Checkpoint", recheck:"Recheck"})[q.kind]; }
 
   function answer(correct){
     var q = quiz, card = q.queue[q.idx];
@@ -693,11 +711,23 @@ var Course = (function(){
     if(q.kind === "recheck" && !q.saved){ cs.rechecks[q.key] = {date:todayISO(), pct:pct}; q.saved = true; saveCS(); }
     var scored = q.kind === "checkpoint" || q.kind === "recheck";
     var msg = scored ? (pct >= COURSE.gate.checkpoint ? 'Above the '+COURSE.gate.checkpoint+'% target.' : 'Target is '+COURSE.gate.checkpoint+'%. Your review will bring the misses back.')
-      : 'Done for today. Come back tomorrow: little and often beats long sessions.';
+      : q.kind === "quick" ? 'That counts as studying today.' : 'Review done for today. Little and often beats long sessions.';
+    if(scored && pct < COURSE.gate.checkpoint) msg = 'Target is '+COURSE.gate.checkpoint+'%. The ones you missed are now in your review. You can carry on with any module meanwhile.';
     return '<div class="fade-in card" style="text-align:center;"><div class="eyebrow c-acc">'+runName(q)+' done</div>'+
       (n ? '<div class="voice c-big">'+(scored ? pct+'%' : q.firstTry+' of '+n)+'</div>' : '')+
       '<p class="c-sub" style="margin-top:6px;">'+msg+'</p>'+
-      '<button class="btn-primary c-big-btn" data-go="home">Back to home</button></div>';
+      '<button class="btn-primary c-big-btn" data-go="home">Back to home</button>'+
+      (q.kind === "quick" ? '<button class="btn-ghost" id="c-quick-go" style="margin-top:10px;">Five more</button>'
+        : '<button class="btn-ghost" id="c-next-go" style="margin-top:10px;">Next: '+esc(nextStep().label)+'</button>')+'</div>';
+  }
+
+  // Spoken answers put off earlier, one at a time.
+  function renderOwed(){
+    var f = findLesson(cv.lid), key = taskKey(cv.lid, cv.idx), t = cs.tasks[key] || {};
+    var more = owedSay().filter(function(o){ return taskKey(o.lid, o.idx) !== key; })[0];
+    return '<div class="fade-in">'+topNav("Say it out loud")+'<div class="eyebrow" style="margin:6px 0 10px;">Lesson '+f.lesson.n+' · '+esc(f.lesson.title)+'</div>'+
+      renderSay(f.lesson, f.lesson.steps[cv.idx], cv.idx)+
+      (t.done && more ? '<button class="btn-ghost" id="c-owed" data-lid="'+more.lid+'" data-idx="'+more.idx+'" style="margin-top:12px;">Next one</button>' : '')+'</div>';
   }
 
   // ---------- viva ----------
@@ -760,6 +790,9 @@ var Course = (function(){
   function renderView(){
     switch(cv.name){
       case "map": return renderMap();
+      case "module": return renderModule();
+      case "capstone": return renderCapstone();
+      case "owed": return renderOwed();
       case "plan": return renderPlan();
       case "outcomes": return renderOutcomes();
       case "settings": return renderSettings();
@@ -779,6 +812,33 @@ var Course = (function(){
     var root = byId("root");
     root.querySelectorAll("[data-go]").forEach(function(el){ el.onclick = function(){ quiz = null; show({name:el.getAttribute("data-go")}); }; });
     on("c-next-go", function(){ nextStep().go(); });
+    on("c-quick-go", startQuick);
+    root.querySelectorAll("[data-module]").forEach(function(el){ el.onclick = function(){ show({name:"module", mid:el.getAttribute("data-module")}); }; });
+    on("c-focus", function(){ cs.focus = cv.mid; saveCS(); render(); });
+    on("c-leave", function(){ var mid = findLesson(cv.lid).module.id; quiz = null; show({name:"module", mid:mid}); });
+    on("c-listen-mod", function(){
+      if(speaking){ stopSpeech(); render(); return; }
+      speakQueue(content(cv.mid).lessons.map(function(l){ return l.title+". "+l.summary.join(" "); }));
+      byId("c-listen-mod").innerHTML = "&#9632; Stop";
+    });
+    var ow = byId("c-owed");
+    if(ow) ow.onclick = function(){ show({name:"owed", lid:ow.getAttribute("data-lid"), idx:+ow.getAttribute("data-idx")}); };
+    on("c-saylater", function(){ var t = taskState(), ls = lessonState(cv.lid); t.later = true; ls.ok[ls.step] = true; saveCS(); byId("c-nextstep").disabled = false; byId("c-nextstep").click(); });
+    on("c-backup", function(){
+      cs.lastBackup = todayISO(); saveCS();
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(cs)], {type:"application/json"}));
+      a.download = "tkd-course-backup-"+todayISO()+".json"; document.body.appendChild(a); a.click(); a.remove();
+      byId("c-backup-msg").textContent = "Backup saved to your downloads.";
+    });
+    var rf = byId("c-restore");
+    if(rf) rf.onchange = function(){
+      var file = rf.files[0]; if(!file) return;
+      file.text().then(function(txt){
+        var p = JSON.parse(txt); if(!p || !p.cards || !p.lessons) throw 0;
+        if(!window.confirm("Replace the progress on this device with this backup?")) return;
+        cs = parseCS(txt); saveCS(); show({name:"home"});
+      }).catch(function(){ byId("c-backup-msg").textContent = "That file isn't a course backup. Nothing was changed."; });
+    };
     root.querySelectorAll("[data-lesson]").forEach(function(el){ el.onclick = function(){ openLesson(el.getAttribute("data-lesson")); }; });
     root.querySelectorAll("[data-checkpoint]").forEach(function(el){ el.onclick = function(){ startCheckpoint(el.getAttribute("data-checkpoint")); }; });
     root.querySelectorAll("[data-set]").forEach(function(el){
@@ -787,13 +847,11 @@ var Course = (function(){
     });
     root.querySelectorAll(".c-classrate").forEach(function(el){
       el.onclick = function(){
-        var wk = weeks()[currentWeek()-1], note = window.prompt("Optional: one line on how it went", "") || "";
-        cs.classLog[classKey(wk)] = {done:true, rating:el.getAttribute("data-rate"), note:note, date:todayISO()};
+        var ct = classTask(); if(!ct) return;
+        cs.classLog[classKey(ct.mid, ct.task.week)] = {done:true, rating:el.getAttribute("data-rate"), date:todayISO()};
         saveCS(); bumpStreak(); render();
       };
     });
-    var start = byId("c-start");
-    if(start) start.onchange = function(){ if(start.value){ cs.startDate = start.value; saveCS(); render(); } };
     var tgt = document.getElementById('c-target');
     if(tgt) tgt.onchange = function(){ if(tgt.value){ cs.targetDate = tgt.value; saveCS(); render(); } };
     on("c-listen-recap", function(){
@@ -813,8 +871,8 @@ var Course = (function(){
     if(lb) lb.onclick = function(){
       if(speaking){ stopSpeech(); lb.innerHTML = listenLabel(lb.getAttribute("data-label")); return; }
       var texts;
-      if(cv.name === "lesson"){
-        var f = findLesson(cv.lid), idx = lessonState(cv.lid).step, s = f.lesson.steps[idx];
+      if(cv.name === "lesson" || cv.name === "owed"){
+        var f = findLesson(cv.lid), idx = cv.name === "owed" ? cv.idx : lessonState(cv.lid).step, s = f.lesson.steps[idx];
         if(!s) texts = f.lesson.summary;
         else if(s.type === "read") texts = readText(s);
         else texts = [s.model];
@@ -840,7 +898,7 @@ var Course = (function(){
 
     // spoken tasks
     function taskState(){
-      var ls = lessonState(cv.lid), key = taskKey(cv.lid, ls.step);
+      var ls = lessonState(cv.lid), key = taskKey(cv.lid, cv.name === "owed" ? cv.idx : ls.step);
       return cs.tasks[key] || (cs.tasks[key] = {ticks:[], said:false, revealed:false, done:false});
     }
     var rs = byId("c-rec-start");
@@ -850,7 +908,7 @@ var Course = (function(){
     if(sd) sd.onclick = function(){ markSaid(sd.getAttribute("data-key")); render(); };
     on("c-reveal", function(){ stopRecording(); taskState().revealed = true; saveCS(); render(); });
     root.querySelectorAll("[data-tick]").forEach(function(el){ el.onclick = function(){ var t = taskState(), i = +el.getAttribute("data-tick"); t.ticks[i] = !t.ticks[i]; saveCS(); render(); }; });
-    on("c-task-done", function(){ var t = taskState(), ls = lessonState(cv.lid); t.done = true; t.date = todayISO(); ls.ok[ls.step] = true; saveCS(); bumpStreak(); render(); });
+    on("c-task-done", function(){ var t = taskState(), ls = lessonState(cv.lid); t.done = true; t.date = todayISO(); ls.ok[cv.name === "owed" ? cv.idx : ls.step] = true; saveCS(); bumpStreak(); render(); });
 
     // questions
     root.querySelectorAll(".opt[data-opt]").forEach(function(el){
@@ -891,7 +949,7 @@ var Course = (function(){
     open: function(){
       loadCS(function(s){
         cs = s;
-        if(!cs.startDate){ cs.startDate = todayISO(); saveCS(); }
+        try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
         indexCards();
         cv = {name:"home"}; quiz = null;
         render();

@@ -25,9 +25,17 @@ Short notes only. "Enc" = Condensed Encyclopaedia (1999), printed pages. "Club" 
 | Korean hooks | The Hanja roots in course hooks (e.g. Guk Gi 克己 = overcome self) are standard Sino-Korean but **are not printed in any source**. Please check. | Course only |
 | Existing app hooks | Several flashcard hooks use English sound-alikes (t02 "genuine", t04 "true chi", t07 "bull", cm01). The course replaces them with root-based hooks; the flashcard app is unchanged. | — |
 
+## Modules 9 and 10
+| Topic | Note | Course uses |
+|---|---|---|
+| Board for degrees up to 3rd | Enc p.728 "more than three and less than seven"; the flashcard says 3 to 7. | Enc (course copy only; flashcard app unchanged) |
+| Pass mark | Enc p.729: 60 points. BB: by sections passed. | Both, labelled |
+| ITF online instructor exam | ITF PDF: open to 4th degree and above only. | Placed after the grading |
+
 ## Design choices to review (not source issues)
-- Rhythm: six 12-minute micro-lessons a week plus a few minutes of daily review (replaces two 45-minute lessons; same weekly time). Lessons are in `course/module-1-lessons.js`.
-- Module gate: 85% mastery, all "Explain it" tasks, and a checkpoint of 85% or more. A card counts fully once answered correctly on 2 separate days (half after 1). Thresholds are in `course/course.js`.
+- No locks. Every module and lesson is open. One "current module" drives the home screen, so jumping around never loses the thread.
+- A module is secure once its checkpoint reaches 85%. Before its lessons are done, the same button is a 25-question test-out. Mastery (right on 2 separate days) is shown but blocks nothing.
+- Lesson times are worked out from each lesson's content. The finish-date screen counts forward from today only.
 - Missed questions repeat at the end of the same set, then return the next day.
 - Spaced rechecks at 7 and 28 days after a module's last lesson.
 - Recordings of spoken answers stay in the browser for that session only; nothing is uploaded or saved.
